@@ -1,4 +1,5 @@
 tag      textdomain/v0.00_00
-commit   6c6102c3c779be12bb4361c13235193c5277e0ee
-date     2026-11-24T08:14:24-06:00
+commit   e324d8bb8b1411c0e0e8172c76858a4c3e269b4c
+date     2026-11-25T09:21:24-06:00
 repo     https://github.com/rapidcow/siteconf
+rev      HEAD

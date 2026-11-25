@@ -13,6 +13,7 @@
 # NEED: src/WwW-SiteConf-Ninja/0.03_00/RELEASE
 # NEED: src/WwW-SiteConf-Redo/0.03_00/RELEASE
 # NEED: src/WwW-SiteConf-Doit/0.03_00/RELEASE
+# NEED: src/WwW-SiteConf-Task/0.03_00/RELEASE
 #
 # (Every release in catalog has a RELEASE file, which ./snapshot
 # writes; list it above when you add one, so that what is made with

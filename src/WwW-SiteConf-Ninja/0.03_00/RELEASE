@@ -1,4 +1,5 @@
 tag      siteconf-ninja/v0.03_00
-commit   62b10cc85904da1a1b1ff861efe505333f1f8054
-date     2026-11-24T10:21:44-06:00
+commit   e324d8bb8b1411c0e0e8172c76858a4c3e269b4c
+date     2026-11-25T09:21:24-06:00
 repo     https://github.com/rapidcow/siteconf
+rev      HEAD

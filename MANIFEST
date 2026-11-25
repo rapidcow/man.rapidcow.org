@@ -29,20 +29,24 @@ MAKE site
 	NEED man/3/${"RdKw::WwW::SiteConf"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Bmake"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Bmake"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Gmake"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Gmake"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Make"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Make"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Ninja"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Ninja"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Redo"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Redo"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Doit"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Doit"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3
 
@@ -65,6 +69,7 @@ MAKE site-det
 	NEED dist/WwW-SiteConf-Ninja/index.html
 	NEED dist/WwW-SiteConf-Redo/index.html
 	NEED dist/WwW-SiteConf-Doit/index.html
+	NEED dist/WwW-SiteConf-Task/index.html
 
 	NEED man/1/siteconf.html
 
@@ -77,11 +82,13 @@ MAKE site-det
 	NEED man/3/${"RdKw::WwW::GenLib"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Bmake"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Gmake"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Make"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Ninja"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Redo"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Backend::Doit"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.html

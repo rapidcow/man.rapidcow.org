@@ -1,4 +1,5 @@
 tag      siteconf-l10n/v0.03_00
-commit   2de338a9f48a526add715096e4add0f6c5fb9f86
-date     2026-11-24T15:04:41-06:00
+commit   e324d8bb8b1411c0e0e8172c76858a4c3e269b4c
+date     2026-11-25T09:21:24-06:00
 repo     https://github.com/rapidcow/siteconf
+rev      HEAD
