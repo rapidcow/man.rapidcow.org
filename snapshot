@@ -2,7 +2,7 @@
 #
 # snapshot -- copy what catalog publishes out of the Git repository
 #
-#   ./snapshot [-r repo] [dist[/version] ...]
+#   ./snapshot [-r repo] [--HEAD] [dist[/version] ...]
 #
 # For each release line of catalog (or only those named), write the
 # files its pages are made from, as they are at its tag, into
@@ -23,6 +23,12 @@
 # The repository is ../../project/siteconf (from here) by default,
 # or SNAPSHOT_REPO, or -r.
 #
+# --HEAD takes the files from the repository's HEAD, not from the
+# tags, to see how pages not yet released come out.  The RELEASE files
+# keep the tag (mkman checks it against catalog), say the commit and
+# date of HEAD, and say so on a line `rev HEAD'.  Do not commit them:
+# `git checkout src', then ./snapshot, puts back the tagged files.
+#
 use 5.008;
 use strict;
 use warnings;
@@ -34,8 +40,9 @@ use Getopt::Long qw( GetOptions );
 chdir dirname($0) or die "snapshot: chdir: $!\n";
 
 my $repo = $ENV{SNAPSHOT_REPO} || '../../project/siteconf';
-GetOptions('r=s' => \$repo)
-	or die "usage: $0 [-r repo] [dist[/version] ...]\n";
+my $head;
+GetOptions('r=s' => \$repo, 'HEAD' => \$head)
+	or die "usage: $0 [-r repo] [--HEAD] [dist[/version] ...]\n";
 my %only = map { $_ => 1 } @ARGV;
 
 my (@release, @page, $web);
@@ -75,7 +82,7 @@ for my $r (@release) {
 	my $id = "$r->{dist}/$r->{version}";
 	next if %only && !$only{$r->{dist}} && !$only{$id};
 	my $dir = "src/$id";
-	chomp(my $commit = git('rev-parse', '--verify', "$r->{tag}^{commit}"));
+	chomp(my $commit = git('rev-parse', '--verify', ($head ? 'HEAD' : $r->{tag}) . '^{commit}'));
 	chomp(my $date = git('log', '-1', '--format=%cI', $commit));
 	for my $p (grep { "$_->{dist}/$_->{version}" eq $id } @page) {
 		my $out = "$dir/$p->{path}";
@@ -90,6 +97,7 @@ for my $r (@release) {
 	print $fh "commit   $commit\n";
 	print $fh "date     $date\n";
 	print $fh "repo     $r->{repo}\n";
+	print $fh "rev      HEAD\n" if $head;
 	close $fh or die "snapshot: $dir/RELEASE: $!\n";
 	print STDERR "$dir/RELEASE\n";
 	$n++;
