@@ -46,6 +46,7 @@ ${c}/man/3/${"RdKw::WwW::GenLib"}.pod: ${a}/src/WwW-GenLib/0.03_00/genlib/lib/Rd
 ${c}/man/3/${"RdKw::WwW::SiteConf"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf.pm ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
 ${c}/man/3/${"RdKw::WwW::SiteConf::Configure"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Configure.pod ${A}/mkman
+	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
 # The SYNOPSIS of Render.pod begins with an example header, which is
 # not its own: JUST: keeps siteconf from reading it, and ${a}/ alone
 # says that the rule has no source.
