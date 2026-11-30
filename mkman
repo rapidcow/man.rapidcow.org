@@ -21,14 +21,21 @@
 #
 # mkman -- make the manual pages of man.rapidcow.org
 #
-#   mkman [-B dir] prep  TARGET SOURCE [PATCH ...]
+#   mkman [-B dir] [-o file] prep  TARGET SOURCE [PATCH ...]
 #   mkman [-B dir] xref
-#   mkman [-B dir] page  TARGET           (man/S/NAME.html)
-#   mkman [-B dir] nroff TARGET           (man/S/NAME.S, .3pm, ...)
-#   mkman [-B dir] index TARGET           (index.html, man/..., dist/...)
+#   mkman [-B dir] [-o file] page  TARGET   (man/S/NAME.html)
+#   mkman [-B dir] [-o file] nroff TARGET   (man/S/NAME.S, .3pm, ...)
+#   mkman [-B dir] [-o file] index TARGET   (index.html, man/..., dist/...)
 #
 # Run from the project root (${A}), as render is.  TARGET is ${@}:
 # relative to ${B}/${c} for prep, to ${B}/${b} for the rest.
+#
+# TARGET says what is made (which page, and where it is linked from);
+# -o FILE says where to write it (in the same directory as TARGET is
+# relative to), and is TARGET if not given.  A build tool that makes
+# its targets atomically (redo writes $3, as in index.html.redo.tmp)
+# has ${@} name a temporary file, so Makefile.in passes the target's
+# own name as TARGET (${@:S///}) and ${@} as FILE.
 #
 #   prep   copies SOURCE (a file in src/, as snapshot left it) into
 #          the cache, and applies the PATCHes to the copy there.
@@ -64,9 +71,10 @@ use RdKw::WwW::GenLib 0.0300 qw( relapath );
 binmode STDERR, ':encoding(UTF-8)';
 
 my $B = '.';
+my $OUT;
 Getopt::Long::Configure(qw( bundling no_ignore_case require_order ));
-GetOptions('B=s' => \$B) && @ARGV
-	or die "usage: $0 [-B dir] prep|xref|page|nroff|index ...\n";
+GetOptions('B=s' => \$B, 'o=s' => \$OUT) && @ARGV
+	or die "usage: $0 [-B dir] [-o file] prep|xref|page|nroff|index ...\n";
 my $cmd = shift @ARGV;
 
 my %S = load_state($B, prog => 'mkman');
@@ -460,7 +468,7 @@ sub render
 		nav => nav($loc),
 		href => sub { href($_[0], $loc) },
 	}, \$text) or die "mkman: [TT] " . $tt->error . "\n";
-	spew("$bdir/$out", $text);
+	spew("$bdir/" . (defined $OUT ? $OUT : $out), $text);
 }
 
 sub xref
@@ -518,7 +526,7 @@ $cmd{prep} = sub {
 		die "mkman: $own is not a prerequisite of \${c}/$target"
 			. " in Makefile.in (add it, so make knows)\n";
 	}
-	my $out = "$cdir/$target";
+	my $out = "$cdir/" . (defined $OUT ? $OUT : $target);
 	my $tmp = "$out.tmp$$";
 	make_path(dirname($out));
 	copy($src, $tmp) or die "mkman: copy $src: $!\n";
@@ -696,7 +704,7 @@ $cmd{nroff} = sub {
 	my $out = '';
 	$pm->output_string(\$out);
 	$pm->parse_file("$cdir/$p->{cache}");
-	spew("$bdir/$target", $out, ':raw');
+	spew("$bdir/" . (defined $OUT ? $OUT : $target), $out, ':raw');
 };
 
 $cmd{index} = sub {
