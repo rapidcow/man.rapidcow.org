@@ -46,8 +46,12 @@ ${c}/man/3/${"RdKw::WwW::GenLib"}.pod: ${a}/src/WwW-GenLib/0.03_00/genlib/lib/Rd
 ${c}/man/3/${"RdKw::WwW::SiteConf"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf.pm ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
 ${c}/man/3/${"RdKw::WwW::SiteConf::Configure"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Configure.pod ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
-${c}/man/3/${"RdKw::WwW::SiteConf::Builder"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Builder.pod ${A}/mkman
+# The SYNOPSIS of Render.pod begins with an example header, which is
+# not its own: JUST: keeps siteconf from reading it, and ${a}/ alone
+# says that the rule has no source.
+${c}/man/3/${"RdKw::WwW::SiteConf::Render"}.pod: ${a}/ JUST:${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Render.pod ${A}/mkman
+	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Render.pod
+${c}/man/3/${"RdKw::WwW::SiteConf::Builder"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Builder.pm ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
 ${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.pod: ${a}/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Builder/Bmake.pm ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} prep ${@} ${a}/${<}
@@ -73,26 +77,27 @@ ${c}/man/3/${"RdKw::WwW::SiteConf::L10N"}.pod: ${a}/src/WwW-SiteConf-L10N/0.03_0
 # so a page is made again when one that it links to changes)
 #
 ${c}/xref.json: ${a}/ ${A}/mkman \
-	${B}/${c}/man/1/siteconf.pod \
-	${B}/${c}/man/3/${"RdKw::I18N::CodeSets"}.pod \
-	${B}/${c}/man/3/${"RdKw::I18N::CodeSets::Functions"}.pod \
-	${B}/${c}/man/3/${"RdKw::L10N::TextDomain"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::GenGenLib"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::GenLib"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Configure"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.pod \
-	${B}/${c}/man/3/${"RdKw::WwW::SiteConf::L10N"}.pod
+	JUST:${B}/${c}/man/1/siteconf.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::I18N::CodeSets"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::I18N::CodeSets::Functions"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::L10N::TextDomain"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::GenGenLib"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::GenLib"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Configure"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Render"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.pod \
+	JUST:${B}/${c}/man/3/${"RdKw::WwW::SiteConf::L10N"}.pod
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} xref
 
 #
@@ -108,6 +113,7 @@ man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.html \
 man/3/${"RdKw::WwW::GenLib"}.html \
 man/3/${"RdKw::WwW::SiteConf"}.html \
 man/3/${"RdKw::WwW::SiteConf::Configure"}.html \
+man/3/${"RdKw::WwW::SiteConf::Render"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html \
@@ -118,7 +124,7 @@ man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html \
 man/3/${"RdKw::WwW::SiteConf::L10N"}.html \
-	: ${a}/ ${B}/${c}/${@:R}.pod ${B}/${c}/xref.json ${B}/${b}/assets/man.css ${A}/mkman
+	: ${a}/ JUST:${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} page ${@}
 
 #
@@ -135,6 +141,7 @@ man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.3pm man/3/${"RdKw::WwW::GenG
 man/3/${"RdKw::WwW::GenLib"}.3pm man/3/${"RdKw::WwW::GenLib"}.3 \
 man/3/${"RdKw::WwW::SiteConf"}.3pm man/3/${"RdKw::WwW::SiteConf"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Configure"}.3pm man/3/${"RdKw::WwW::SiteConf::Configure"}.3 \
+man/3/${"RdKw::WwW::SiteConf::Render"}.3pm man/3/${"RdKw::WwW::SiteConf::Render"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3 \
@@ -145,7 +152,7 @@ man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm man/3/${"RdKw::WwW::SiteConf::
 man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3 \
 man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm man/3/${"RdKw::WwW::SiteConf::L10N"}.3 \
-	: ${a}/ ${B}/${c}/${@:R}.pod ${A}/mkman
+	: ${a}/ JUST:${B}/${c}/${@:R}.pod ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} nroff ${@}
 
 #
@@ -166,7 +173,7 @@ dist/WwW-SiteConf-Ninja/index.html \
 dist/WwW-SiteConf-Redo/index.html \
 dist/WwW-SiteConf-Doit/index.html \
 dist/WwW-SiteConf-Task/index.html \
-	: ${a}/ ${B}/${c}/xref.json ${B}/${b}/assets/man.css ${A}/mkman
+	: ${a}/ JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} index ${@}
 
 #

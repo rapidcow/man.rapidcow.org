@@ -46,7 +46,8 @@ page 3pm RdKw::WwW::GenGenLib::Template::Provider   WwW-GenGenLib-Template-Provi
 page 3pm RdKw::WwW::GenLib                          WwW-GenLib                       0.03_00  genlib/lib/RdKw/WwW/GenLib.pm
 page 3pm RdKw::WwW::SiteConf                        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf.pm
 page 3pm RdKw::WwW::SiteConf::Configure             WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Configure.pod
-page 3pm RdKw::WwW::SiteConf::Builder               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder.pod
+page 3pm RdKw::WwW::SiteConf::Render                WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Render.pod
+page 3pm RdKw::WwW::SiteConf::Builder               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Bmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Bmake.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Gmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Gmake.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Make         WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm

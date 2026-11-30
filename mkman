@@ -273,7 +273,13 @@ sub idify
 {
 	my ($self, $t, $not_unique) = @_;
 	my $id = $self->SUPER::idify($t, $not_unique);
-	push @{ $self->{mk_anchors} }, [ $id, $t ] unless $not_unique;
+	# Some Pod::Simple versions pass the formatted HTML of the
+	# heading.  Links name it as plain text.
+	(my $plain = $t) =~ s/<[^>]*>//g;
+	my %ent = (lt => '<', gt => '>', quot => '"', apos => "'", amp => '&');
+	$plain =~ s/&(lt|gt|quot|apos|amp|#(\d+)|#x([0-9a-fA-F]+));/
+		defined $2 ? chr $2 : defined $3 ? chr hex $3 : $ent{$1}/ge;
+	push @{ $self->{mk_anchors} }, [ $id, $plain ] unless $not_unique;
 	$id;
 }
 
