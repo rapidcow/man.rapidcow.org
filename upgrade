@@ -31,7 +31,7 @@ files="configure render"
 siteconf_opts() {
 	"${SITECONF:-siteconf}" -i -f -q \
 		-P web -Sa=. -Sb=docs -Sc=cache \
-		-Osite_url=https://man.rapidcow.org \
+		-Owww.site_url=https://man.rapidcow.org \
 		-MRdKw::WwW::GenGenLib::Template::Provider \
 		"$@"
 }
