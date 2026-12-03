@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 # HAVE: mkman
-# NEED: ${B}/MY/option.mk
+# JUST-NEED: ${B}/MY/option.mk
 # NEED: catalog
 # NEED: skel/layout.tt skel/pod.tt skel/section.tt skel/dist.tt skel/home.tt
 # NEED: src/I18N-CodeSets/0.00_00/RELEASE
