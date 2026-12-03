@@ -10,6 +10,8 @@
 MAKE site
 	NEED site-det
 
+	# {{{ begin site
+	# (written by ./mkman rules, from catalog: change that, not this)
 	NEED man/1/siteconf.1
 	NEED man/3/${"RdKw::I18N::CodeSets"}.3pm
 	NEED man/3/${"RdKw::I18N::CodeSets"}.3
@@ -35,8 +37,8 @@ MAKE site
 	NEED man/5/${"RdKw::WwW::SiteConf::Syntax"}.5
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3
-	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.5pm
-	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.5
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm
@@ -47,48 +49,116 @@ MAKE site
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3
-
 	WANT man/3/${"RdKw::Algo::BSearch"}.3pm
 	WANT man/3/${"RdKw::Algo::BSearch"}.3
 	WANT man/3/${"RdKw::IPC::Unix"}.3pm
 	WANT man/3/${"RdKw::IPC::Unix"}.3
+
+	# and as each release has them
+	NEED dist/WwW-SiteConf/0.03_00/man/1/siteconf.1
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.3pm
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.3
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.3pm
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.3
+	NEED dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.3pm
+	NEED dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.3
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.3pm
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.3
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.3pm
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.3
+	NEED dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.3pm
+	NEED dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.3
+	NEED dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.3pm
+	NEED dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.1pm
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.1
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.1pm
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.1
+	NEED dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.5pm
+	NEED dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.5
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3pm
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3
+	NEED dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm
+	NEED dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.3
+	NEED dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3pm
+	NEED dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3
+	NEED dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm
+	NEED dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3
+	NEED dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm
+	NEED dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3
+	NEED dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm
+	NEED dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3
+	WANT dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.3pm
+	WANT dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.3
+	WANT dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.3pm
+	WANT dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.3
+	# }}} end
 
 MAKE site-det
 	NEED index.html                     # https://man.rapidcow.org/
 	NEED robots.txt
 	NEED assets/man.css
 
-	NEED man/index.html                 # every page
-	NEED man/1/index.html               # by section
+	NEED man/index.html                 # every page, and the rest:
+
+	# {{{ begin site-det
+	# (written by ./mkman rules, from catalog: change that, not this)
+	NEED man/1/index.html
 	NEED man/3/index.html
 	NEED man/5/index.html
 
-	NEED dist/I18N-CodeSets/index.html  # by distribution
+	NEED dist/I18N-CodeSets/index.html
+	NEED dist/I18N-CodeSets/0.00_00/index.html
 	NEED dist/L10N-TextDomain/index.html
+	NEED dist/L10N-TextDomain/0.00_00/index.html
 	NEED dist/WwW-GenGenLib/index.html
+	NEED dist/WwW-GenGenLib/0.01_00/index.html
 	NEED dist/WwW-GenGenLib-Template-Provider/index.html
+	NEED dist/WwW-GenGenLib-Template-Provider/0.00_00/index.html
 	NEED dist/WwW-GenLib/index.html
+	NEED dist/WwW-GenLib/0.03_00/index.html
 	NEED dist/WwW-SiteConf/index.html
+	NEED dist/WwW-SiteConf/0.03_00/index.html
 	NEED dist/WwW-SiteConf-L10N/index.html
+	NEED dist/WwW-SiteConf-L10N/0.03_00/index.html
 	NEED dist/WwW-SiteConf-Ninja/index.html
+	NEED dist/WwW-SiteConf-Ninja/0.03_00/index.html
 	NEED dist/WwW-SiteConf-Redo/index.html
+	NEED dist/WwW-SiteConf-Redo/0.03_00/index.html
 	NEED dist/WwW-SiteConf-Doit/index.html
+	NEED dist/WwW-SiteConf-Doit/0.03_00/index.html
 	NEED dist/WwW-SiteConf-Task/index.html
+	NEED dist/WwW-SiteConf-Task/0.03_00/index.html
 	WANT dist/Algo-BSearch/index.html
+	WANT dist/Algo-BSearch/0.00_44/index.html
 	WANT dist/IPC-Unix/index.html
+	WANT dist/IPC-Unix/0.00_00/index.html
 
 	NEED man/1/siteconf.html
-
 	NEED man/3/${"RdKw::I18N::CodeSets"}.html
 	NEED man/3/${"RdKw::I18N::CodeSets::Functions"}.html
 	NEED man/3/${"RdKw::L10N::TextDomain"}.html
@@ -101,16 +171,45 @@ MAKE site-det
 	NEED man/1/${"RdKw::WwW::SiteConf::Render"}.html
 	NEED man/5/${"RdKw::WwW::SiteConf::Syntax"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.html
-	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Modifiers"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.html
 	WANT man/3/${"RdKw::Algo::BSearch"}.html
 	WANT man/3/${"RdKw::IPC::Unix"}.html
+
+	# and as each release has them
+	NEED dist/WwW-SiteConf/0.03_00/man/1/siteconf.html
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.html
+	NEED dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.html
+	NEED dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.html
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.html
+	NEED dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.html
+	NEED dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.html
+	NEED dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.html
+	NEED dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.html
+	NEED dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.html
+	NEED dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.html
+	NEED dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html
+	NEED dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html
+	NEED dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html
+	WANT dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.html
+	WANT dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.html
+	# }}} end

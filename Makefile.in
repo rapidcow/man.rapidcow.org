@@ -5,33 +5,44 @@
 # A manual page is made in three steps:
 #
 #   src/DIST/VERSION/PATH          as ./snapshot took it from the tag
-#   ${c}/man/S/NAME.pod            the same, with patch/man/S/NAME.pod.patch
-#                                  applied, if there is one
-#   ${b}/man/S/NAME.html           the page; also .S (and .S, .3pm, ...) in nroff
+#   ${c}/dist/DIST/VERSION/man/S/NAME.pod
+#                                  the same, with its patch applied, if
+#                                  there is one (patch/dist/DIST/VERSION/
+#                                  man/S/NAME.pod.patch); and a copy in
+#                                  ${c}/man/S/NAME.pod, for the newest
+#                                  release of a dist
+#   ${b}/dist/DIST/VERSION/man/S/NAME.html
+#                                  the page, for good (its permalink);
+#   ${b}/man/S/NAME.html           and as man/ has it, for the newest:
+#                                  each also .S (and .3pm, ...) in nroff
 #
 # where NAME is the page's name, colons and all, written ${"A::B"} here
 # (a bare `:' would end the targets, with any generator).  That takes
 # redo (siteconf -G redo), or GNU Make or Ninja: POSIX make cannot name
-# such a file.
+# such a file.  The pages of a release, and of a dist, are made from
+# ${c}/dist/DIST/VERSION/RELEASE and ${c}/dist/DIST/RELEASE the same way.
 #
 # The first two steps are not here: `mkman xref' makes the cache (and
 # ${c}/xref.json, what every page is called and where its anchors are)
 # before siteconf -g reads this, because which pages there are depends
 # on what ./snapshot found (see the repo lines of catalog), and a rule
-# cannot change its prerequisites.  Pages that may be missing are WANTed
-# in MANIFEST, and have rules of their own below.
+# cannot change its prerequisites.  Each page has its own file there,
+# which is the source of its rules (${<}): one that may be missing
+# leaves the rule without its source, and the page, WANTed in MANIFEST,
+# is dropped.  So one rule does for every page, and its recipe goes by
+# ${<} (and the HTML index pages, which have no source, by ${@:S///},
+# which is the target for redo too, where ${@} is a temporary file).
 #
-# To add a page: a `page' line in catalog, ./snapshot, ./mkman xref,
-# then here the page in the lists of the HTML pages and of the nroff
-# ones, and in MANIFEST, too.
-#
-# To patch a page: write patch/man/S/NAME.pod.patch, against the file
-# in src/ (mkman xref applies it).
+# What is between `{{{ begin' and `}}} end' (here and in MANIFEST) is
+# written by `./mkman rules', from catalog: run that after changing
+# catalog, rather than editing it.
 #
 
-#
-# the pages
-#
+# {{{ begin rules
+# (written by ./mkman rules, from catalog: change that, not this)
+
+# the pages: in man/, of the newest release of each dist; in
+# dist/DIST/VERSION/man/, of every release, for good (the permalinks)
 man/1/siteconf.html \
 man/3/${"RdKw::I18N::CodeSets"}.html \
 man/3/${"RdKw::I18N::CodeSets::Functions"}.html \
@@ -45,32 +56,49 @@ man/1/${"RdKw::WwW::SiteConf::Configure"}.html \
 man/1/${"RdKw::WwW::SiteConf::Render"}.html \
 man/5/${"RdKw::WwW::SiteConf::Syntax"}.html \
 man/3/${"RdKw::WwW::SiteConf::Makefile"}.html \
-man/5/${"RdKw::WwW::SiteConf::Manifest"}.html \
+man/3/${"RdKw::WwW::SiteConf::Manifest"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.html \
 man/3/${"RdKw::WwW::SiteConf::Modifiers"}.html \
+man/3/${"RdKw::WwW::SiteConf::L10N"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html \
 man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html \
-man/3/${"RdKw::WwW::SiteConf::L10N"}.html \
-	: ${a}/ JUST:${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} page ${@:S///}
-
-# the pages of repositories that need not be there (see catalog)
 man/3/${"RdKw::Algo::BSearch"}.html \
-	: ${a}/ JUST:${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} page ${@:S///}
 man/3/${"RdKw::IPC::Unix"}.html \
-	: ${a}/ JUST:${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} page ${@:S///}
+dist/WwW-SiteConf/0.03_00/man/1/siteconf.html \
+dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.html \
+dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.html \
+dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.html \
+dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.html \
+dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.html \
+dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.html \
+dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.html \
+dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.html \
+dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.html \
+dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.html \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.html \
+dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.html \
+dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.html \
+dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.html \
+dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html \
+dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html \
+dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.html \
+dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.html \
+	: ${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
+	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} page ${<}
 
-#
-# the manual pages themselves, for man(1): a module's as both .3pm
-# and .3 (the same file), as the README promised
-#
+# the same, for man(1): a module's as both .3pm and .3 (the same file)
 man/1/siteconf.1 \
 man/3/${"RdKw::I18N::CodeSets"}.3pm man/3/${"RdKw::I18N::CodeSets"}.3 \
 man/3/${"RdKw::I18N::CodeSets::Functions"}.3pm man/3/${"RdKw::I18N::CodeSets::Functions"}.3 \
@@ -84,54 +112,89 @@ man/1/${"RdKw::WwW::SiteConf::Configure"}.1pm man/1/${"RdKw::WwW::SiteConf::Conf
 man/1/${"RdKw::WwW::SiteConf::Render"}.1pm man/1/${"RdKw::WwW::SiteConf::Render"}.1 \
 man/5/${"RdKw::WwW::SiteConf::Syntax"}.5pm man/5/${"RdKw::WwW::SiteConf::Syntax"}.5 \
 man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm man/3/${"RdKw::WwW::SiteConf::Makefile"}.3 \
-man/5/${"RdKw::WwW::SiteConf::Manifest"}.5pm man/5/${"RdKw::WwW::SiteConf::Manifest"}.5 \
+man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm man/3/${"RdKw::WwW::SiteConf::Manifest"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3pm man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3 \
+man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm man/3/${"RdKw::WwW::SiteConf::L10N"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3 \
 man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3 \
-man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm man/3/${"RdKw::WwW::SiteConf::L10N"}.3 \
-	: ${a}/ JUST:${B}/${c}/${@:R}.pod ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} nroff ${@:S///}
-
 man/3/${"RdKw::Algo::BSearch"}.3pm man/3/${"RdKw::Algo::BSearch"}.3 \
 man/3/${"RdKw::IPC::Unix"}.3pm man/3/${"RdKw::IPC::Unix"}.3 \
-	: ${a}/ JUST:${B}/${c}/${@:R}.pod ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} nroff ${@:S///}
+dist/WwW-SiteConf/0.03_00/man/1/siteconf.1 \
+dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.3pm dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets"}.3 \
+dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.3pm dist/I18N-CodeSets/0.00_00/man/3/${"RdKw::I18N::CodeSets::Functions"}.3 \
+dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.3pm dist/L10N-TextDomain/0.00_00/man/3/${"RdKw::L10N::TextDomain"}.3 \
+dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.3pm dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib"}.3 \
+dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.3pm dist/WwW-GenGenLib/0.01_00/man/3/${"RdKw::WwW::GenGenLib::Manifest"}.3 \
+dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.3pm dist/WwW-GenGenLib-Template-Provider/0.00_00/man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.3 \
+dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.3pm dist/WwW-GenLib/0.03_00/man/3/${"RdKw::WwW::GenLib"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf"}.3 \
+dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.1pm dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Configure"}.1 \
+dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.1pm dist/WwW-SiteConf/0.03_00/man/1/${"RdKw::WwW::SiteConf::Render"}.1 \
+dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.5pm dist/WwW-SiteConf/0.03_00/man/5/${"RdKw::WwW::SiteConf::Syntax"}.5 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Makefile"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Manifest"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Make"}.3 \
+dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3pm dist/WwW-SiteConf/0.03_00/man/3/${"RdKw::WwW::SiteConf::Modifiers"}.3 \
+dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm dist/WwW-SiteConf-L10N/0.03_00/man/3/${"RdKw::WwW::SiteConf::L10N"}.3 \
+dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3pm dist/WwW-SiteConf-Ninja/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Ninja"}.3 \
+dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3pm dist/WwW-SiteConf-Redo/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Redo"}.3 \
+dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3pm dist/WwW-SiteConf-Doit/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.3 \
+dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3pm dist/WwW-SiteConf-Task/0.03_00/man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.3 \
+dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.3pm dist/Algo-BSearch/0.00_44/man/3/${"RdKw::Algo::BSearch"}.3 \
+dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.3pm dist/IPC-Unix/0.00_00/man/3/${"RdKw::IPC::Unix"}.3 \
+	: ${B}/${c}/${@:R}.pod JUST:${B}/${c}/xref.json ${A}/mkman
+	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} nroff ${<}
 
-#
+# a dist (dist/DIST/, its newest release) and each of its releases
+# (dist/DIST/VERSION/), from what ./mkman xref says of it in ${c}:
+# without it (./snapshot did not find the repository), no page
+dist/I18N-CodeSets/index.html \
+dist/I18N-CodeSets/0.00_00/index.html \
+dist/L10N-TextDomain/index.html \
+dist/L10N-TextDomain/0.00_00/index.html \
+dist/WwW-GenGenLib/index.html \
+dist/WwW-GenGenLib/0.01_00/index.html \
+dist/WwW-GenGenLib-Template-Provider/index.html \
+dist/WwW-GenGenLib-Template-Provider/0.00_00/index.html \
+dist/WwW-GenLib/index.html \
+dist/WwW-GenLib/0.03_00/index.html \
+dist/WwW-SiteConf/index.html \
+dist/WwW-SiteConf/0.03_00/index.html \
+dist/WwW-SiteConf-L10N/index.html \
+dist/WwW-SiteConf-L10N/0.03_00/index.html \
+dist/WwW-SiteConf-Ninja/index.html \
+dist/WwW-SiteConf-Ninja/0.03_00/index.html \
+dist/WwW-SiteConf-Redo/index.html \
+dist/WwW-SiteConf-Redo/0.03_00/index.html \
+dist/WwW-SiteConf-Doit/index.html \
+dist/WwW-SiteConf-Doit/0.03_00/index.html \
+dist/WwW-SiteConf-Task/index.html \
+dist/WwW-SiteConf-Task/0.03_00/index.html \
+dist/Algo-BSearch/index.html \
+dist/Algo-BSearch/0.00_44/index.html \
+dist/IPC-Unix/index.html \
+dist/IPC-Unix/0.00_00/index.html \
+	: ${B}/${c}/${@:H}/RELEASE JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
+	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} release ${<}
+
 # the pages that list pages
-#
 index.html \
 man/index.html \
 man/1/index.html \
 man/3/index.html \
 man/5/index.html \
-dist/I18N-CodeSets/index.html \
-dist/L10N-TextDomain/index.html \
-dist/WwW-GenGenLib/index.html \
-dist/WwW-GenGenLib-Template-Provider/index.html \
-dist/WwW-GenLib/index.html \
-dist/WwW-SiteConf/index.html \
-dist/WwW-SiteConf-L10N/index.html \
-dist/WwW-SiteConf-Ninja/index.html \
-dist/WwW-SiteConf-Redo/index.html \
-dist/WwW-SiteConf-Doit/index.html \
-dist/WwW-SiteConf-Task/index.html \
 	: ${a}/ JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
 	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} index ${@:S///}
-
-# a dist that need not be there: without its RELEASE, no page
-dist/Algo-BSearch/index.html \
-	: ${a}/ JUST:${a}/src/Algo-BSearch/0.00_44/RELEASE JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} index ${@:S///}
-dist/IPC-Unix/index.html \
-	: ${a}/ JUST:${a}/src/IPC-Unix/0.00_00/RELEASE JUST:${B}/${c}/xref.json JUST:${B}/${b}/assets/man.css ${A}/mkman
-	cd -- ${A:Q} && ${^X} mkman -B ${B:Q} -o ${@} index ${@:S///}
+# }}} end
 
 #
 # as they are

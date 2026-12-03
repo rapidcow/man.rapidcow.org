@@ -3,53 +3,67 @@
 # JUST-NEED: ${B}/MY/option.mk
 # NEED: catalog lib/MkMan/XHTML.pm
 # NEED: skel/layout.tt skel/pod.tt skel/section.tt skel/dist.tt skel/home.tt
-# NEED: src/I18N-CodeSets/0.00_00/RELEASE
-# NEED: src/L10N-TextDomain/0.00_00/RELEASE
-# NEED: src/WwW-GenGenLib/0.01_00/RELEASE
-# NEED: src/WwW-GenGenLib-Template-Provider/0.00_00/RELEASE
-# NEED: src/WwW-GenLib/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf-L10N/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf-Ninja/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf-Redo/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf-Doit/0.03_00/RELEASE
-# NEED: src/WwW-SiteConf-Task/0.03_00/RELEASE
-# WANT: src/Algo-BSearch/0.00_44/RELEASE
-# WANT: src/IPC-Unix/0.00_00/RELEASE
 #
-# (Every release in catalog has a RELEASE file, which ./snapshot
-# writes; list it above when you add one, so that what is made with
-# mkman is made again when it changes.)
+# (What a release is, its tag and commit, comes to the rules by way of
+# ${c}/xref.json, which every page is made again after; and of
+# ${c}/dist/DIST/VERSION/RELEASE, for the page of the release.  So
+# there is nothing to list here when a release is added.)
 #
 # mkman -- make the manual pages of man.rapidcow.org
 #
 #   mkman [-B dir] xref
-#   mkman [-B dir] [-o file] page  TARGET   (man/S/NAME.html)
-#   mkman [-B dir] [-o file] nroff TARGET   (man/S/NAME.S, .3pm, ...)
-#   mkman [-B dir] [-o file] index TARGET   (index.html, man/..., dist/...)
+#   mkman [-B dir] [-o file] page    SOURCE   (man/S/NAME.pod, ...)
+#   mkman [-B dir] [-o file] nroff   SOURCE   (the same)
+#   mkman [-B dir] [-o file] release SOURCE   (dist/DIST[/VERSION]/RELEASE)
+#   mkman [-B dir] [-o file] index   TARGET   (index.html, man/...)
+#   mkman rules
 #
-# Run from the project root (${A}), as render is.  TARGET is ${@}:
-# relative to ${B}/${c} for prep, to ${B}/${b} for the rest.
+# Run from the project root (${A}), as render is.
 #
-# TARGET says what is made (which page, and where it is linked from);
-# -o FILE says where to write it (in the same directory as TARGET is
-# relative to), and is TARGET if not given.  A build tool that makes
-# its targets atomically (redo writes $3, as in index.html.redo.tmp)
-# has ${@} name a temporary file, so Makefile.in passes the target's
-# own name as TARGET (${@:S///}) and ${@} as FILE.
+# Every page has two places, or one:
+#
+#   dist/DIST/VERSION/man/S/NAME   the page as that release has it,
+#                                  which stays where it is for good:
+#                                  its permalink (a release that is
+#                                  not the newest has only this)
+#   man/S/NAME                     the newest release's, which moves
+#                                  on to the next one when there is one
+#
+# each as .html, and as .SEC for man(1).  Each is made from a copy of
+# its own in the cache, ${c}/dist/DIST/VERSION/man/S/NAME.pod or
+# ${c}/man/S/NAME.pod, which xref writes; that copy is the SOURCE that
+# page and nroff are given (${<}, as a rule has it), and it says which
+# page, and where, is made.  The same goes for the page of a release,
+# dist/DIST/VERSION/index.html, which is made from
+# ${c}/dist/DIST/VERSION/RELEASE, and the page of a dist,
+# dist/DIST/index.html (of its newest release), from
+# ${c}/dist/DIST/RELEASE.  index is given the TARGET instead (${@:S///}),
+# as what it makes has no one source.  page, nroff and release take
+# the target (.html, .SEC, index.html) as well as the source.
+#
+# -o FILE says where to write it (relative to ${b}), and is the target
+# if not given.  A build tool that makes its targets atomically (redo
+# writes $3, as in index.html.redo.tmp) has ${@} name a temporary
+# file, which is why the target is not taken from ${@}.
 #
 #   xref   is the step before siteconf -g and the build, which the
 #          build depends on (it is not a rule of Makefile.in: what
 #          pages there are depends on what ./snapshot found).  For
 #          every page of catalog that has a RELEASE, it copies the
 #          source (src/DIST/VERSION/PATH, as snapshot left it) into
-#          the cache, ${c}/man/S/NAME.pod, applies the page's patch
-#          (patch/man/S/NAME.pod.patch, if there is one) to the copy
-#          there, and writes ${c}/xref.json: what each page is called,
-#          and its anchors, for links.  A file is only written when
-#          it changes, so that what is made of it is not made again.
+#          the cache, applies the page's patch
+#          (patch/dist/DIST/VERSION/man/S/NAME.pod.patch, if there is
+#          one) to the copy there, and writes ${c}/xref.json: what
+#          each page is called and its anchors, for links, and what
+#          each release is.  A file is only written when it changes,
+#          so that what is made of it is not made again.
 #   page   writes the HTML page; nroff, the manual page itself.
+#   release  writes the page of a release, or of a dist.
 #   index  writes the pages that list other pages.
+#   rules  writes, from catalog, what is between the `{{{ begin' and
+#          `}}} end' lines of Makefile.in and MANIFEST: the rules
+#          and goals of every page, release and section.  It needs
+#          neither ./configure nor ./snapshot.
 #
 # A page is made under its own name, colons and all (siteconf allows
 # them with redo, GNU Make or Ninja): man/3/RdKw::WwW::GenLib.html.
@@ -82,13 +96,11 @@ my $B = '.';
 my $OUT;
 Getopt::Long::Configure(qw( bundling no_ignore_case require_order ));
 GetOptions('B=s' => \$B, 'o=s' => \$OUT) && @ARGV
-	or die "usage: $0 [-B dir] [-o file] xref|page|nroff|index ...\n";
+	or die "usage: $0 [-B dir] [-o file] xref|page|nroff|release|index|rules ...\n";
 my $cmd = shift @ARGV;
 
-my $D = { load_vars($B, prog => 'mkman') };
-my $O = { load_opts($B, prog => 'mkman') };
-my $bdir = "$B/$D->{b}";
-my $cdir = "$B/$D->{c}";
+# What ./configure says, which every command but rules reads.
+my ($D, $O, $bdir, $cdir, $pretty, $site, $base);
 
 # Links are written without .html (and index.html) for a web server
 # that finds them anyway, as GitHub Pages does; not for file: URLs.
@@ -96,13 +108,20 @@ my $cdir = "$B/$D->{c}";
 # the names without www. are what an older configure wrote.
 sub opt { my ($n) = @_; defined $O->{"www/$n"} ? $O->{"www/$n"} : $O->{$n} }
 
-my $pretty = opt("site_url") =~ m{\Ahttps?://}i;
-my $site = opt("site_url");
-$site =~ s{/+\z}{};
-my $base = opt("base_url");
-$base = '/' unless defined $base && length $base;
-$base =~ s{\A/*}{/};
-$base =~ s{/*\z}{/};
+sub configure
+{
+	$D = { load_vars($B, prog => 'mkman') };
+	$O = { load_opts($B, prog => 'mkman') };
+	$bdir = "$B/$D->{b}";
+	$cdir = "$B/$D->{c}";
+	$pretty = opt("site_url") =~ m{\Ahttps?://}i;
+	$site = opt("site_url");
+	$site =~ s{/+\z}{};
+	$base = opt("base_url");
+	$base = '/' unless defined $base && length $base;
+	$base =~ s{\A/*}{/};
+	$base =~ s{/*\z}{/};
+}
 
 #
 # The sections we know of.  The section of a page (3pm) is a part
@@ -123,9 +142,11 @@ sub part { my ($sec) = @_; $sec =~ /\A([1-9])/ or die "mkman: bad section `$sec'
 ###
 ### The catalog
 ###
-my (@release, %release, @page, %latest, %want, %skip);
+# Every release and page of it, whether ./snapshot found it or not
+# (rules wants them all); have() then keeps only what it found.
+my (@release, %release, @page, %want);
 {
-	my ($web, %repo);
+	my $web;
 	open my $fh, '<:encoding(UTF-8)', 'catalog' or die "mkman: catalog: $!\n";
 	while (<$fh>) {
 		s/(?:^|\s)#.*//;
@@ -136,31 +157,20 @@ my (@release, %release, @page, %latest, %want, %skip);
 		if ($what eq 'repo') {
 			# (the rest is for snapshot)
 			@f >= 2 or die "mkman: $where: repo NAME URL [want]\n";
-			$repo{$f[0]} = $f[2] && $f[2] eq 'want';
+			$want{$f[0]} = $f[2] && $f[2] eq 'want' ? 1 : 0;
 		} elsif ($what eq 'release') {
 			@f >= 3 or die "mkman: $where: release DIST VERSION TAG [REPO]\n";
 			$web = $f[3] if defined $f[3];
-			my $r = { dist => $f[0], version => $f[1], tag => $f[2] };
+			defined $web or die "mkman: $where: which repo?\n";
+			exists $want{$web} or die "mkman: $where: no repo $web\n";
+			my $r = { dist => $f[0], version => $f[1], tag => $f[2], rname => $web };
 			my $id = "$r->{dist}/$r->{version}";
-			$release{$id} || $skip{$id} and die "mkman: $where: $id again\n";
-			# what snapshot says (and repo is the one it says, too)
-			my $rf;
-			unless (open $rf, '<', "src/$id/RELEASE") {
-				# a repository that is only wanted may not be there
-				$web && $repo{$web} && $!{ENOENT} and do { $skip{$id} = 1; next };
-				die "mkman: src/$id/RELEASE: $! (run ./snapshot $id?)\n";
-			}
-			while (<$rf>) { /\A(\w+)\s+(.*?)\s*\z/ and $r->{$1} = $2 }
-			close $rf;
-			$r->{tag} eq $f[2] or die "mkman: src/$id/RELEASE is of"
-				. " $r->{tag}, but catalog says $f[2] (run ./snapshot $id)\n";
-			($r->{day}) = $r->{date} =~ /\A(\d{4}-\d\d-\d\d)/;
-			$r->{short} = substr $r->{commit}, 0, 7;
+			$release{$id} and die "mkman: $where: $id again\n";
+			$r->{version} =~ m{\A[^/\s]+\z} && $r->{version} !~ /\A\.\.?\z/
+				or die "mkman: $where: bad version `$r->{version}'\n";
 			push @release, $release{$id} = $r;
-			$latest{$r->{dist}} = $r;
 		} elsif ($what eq 'page') {
 			@f == 5 or die "mkman: $where: page SECTION NAME DIST VERSION PATH\n";
-			next if $skip{"$f[2]/$f[3]"};
 			my $p = { sec => $f[0], name => $f[1], dist => $f[2],
 				version => $f[3], path => $f[4] };
 			part($p->{sec});
@@ -176,35 +186,78 @@ my (@release, %release, @page, %latest, %want, %skip);
 	close $fh;
 }
 
-# What a page is made as: its stem (the target, less its suffix), and
-# its location (the HTML page, which links are made to).
-# Only the newest release of a dist is published in man/; an older
-# one would go in dist/DIST/VERSION/man/ (and is not made yet).
-for my $p (@page) {
-	my $part = part($p->{sec});
-	my $root = $latest{$p->{dist}} == $p->{release} ? ''
-		: "dist/$p->{dist}/$p->{version}/";
-	$p->{latest} = !length $root;
-	$p->{stem} = "${root}man/$part/$p->{name}";
-	$p->{location} = "${root}man/$part/$p->{name}.html";
-	$p->{cache} = "$p->{stem}.pod";
-}
-my @current = grep { $_->{latest} } @page;
+# Only what ./snapshot found: what it says of each release (src/DIST/
+# VERSION/RELEASE), and nothing of a release of a repository that is
+# only wanted and was not there.
+sub have
 {
-	my %seen;
+	my @keep;
+	for my $r (@release) {
+		my $id = "$r->{dist}/$r->{version}";
+		# left out by ./configure (-Dlibp5.IPC_Unix=), as snapshot
+		# leaves it out, whatever RELEASE Git has of it
+		my $dir = $D->{$r->{rname} =~ s{\.}{/}gr};
+		next if $want{$r->{rname}} && !(defined $dir && length $dir);
+		my $rf;
+		unless (open $rf, '<', "src/$id/RELEASE") {
+			$want{$r->{rname}} && $!{ENOENT} and next;
+			die "mkman: src/$id/RELEASE: $! (run ./snapshot $id?)\n";
+		}
+		my $tag = $r->{tag};
+		while (<$rf>) { /\A(\w+)\s+(.*?)\s*\z/ and $r->{$1} = $2 }
+		close $rf;
+		$r->{tag} eq $tag or die "mkman: src/$id/RELEASE is of"
+			. " $r->{tag}, but catalog says $tag (run ./snapshot $id)\n";
+		($r->{day}) = $r->{date} =~ /\A(\d{4}-\d\d-\d\d)/;
+		$r->{short} = substr $r->{commit}, 0, 7;
+		push @keep, $r;
+	}
+	my %keep = map { ($_ => 1) } @keep;
+	@release = @keep;
+	%release = map { ("$_->{dist}/$_->{version}" => $_) } @release;
+	@page = grep { $keep{$_->{release}} } @page;
+}
+
+# What a page is made as (see the top): its stems (the targets, less
+# their suffix), and its location (the HTML page that links go to).
+# The newest release of a dist is the last of its release lines (so
+# list them oldest first).
+my (%latest, @current, %current, %by_stem);
+sub settle
+{
+	%latest = ();
+	$latest{$_->{dist}} = $_ for @release;
+	for my $p (@page) {
+		my $part = part($p->{sec});
+		$p->{latest} = $latest{$p->{dist}} == $p->{release};
+		$p->{perma} = "dist/$p->{dist}/$p->{version}/man/$part/$p->{name}";
+		$p->{man} = $p->{latest} ? "man/$part/$p->{name}" : undef;
+		$p->{location} = ($p->{man} // $p->{perma}) . '.html';
+	}
+	@current = grep { $_->{latest} } @page;
+	%current = ();
 	for (@current) {
 		my $k = part($_->{sec}) . "/$_->{name}";
-		$seen{$k}++ and die "mkman: $_->{name}($_->{sec}) is in two dists\n";
+		$current{$k} and die "mkman: $_->{name}($_->{sec}) is in two dists\n";
+		$current{$k} = $_;
+	}
+	%by_stem = ();
+	for my $p (@page) {
+		$by_stem{$p->{perma}} and die "mkman: $p->{perma}: twice in catalog\n";
+		$by_stem{$p->{perma}} = [ $p, 1 ];
+		$by_stem{$p->{man}} = [ $p, 0 ] if $p->{man};
 	}
 }
-my %by_stem = map { ($_->{stem} => $_) } @page;
 
+# What a source or target names: the page, whether that is its
+# permalink, the stem and the suffix.
 sub page_of
 {
-	my ($target, $ext) = @_;
-	(my $stem = $target) =~ s/\.\Q$ext\E\z//
-		or die "mkman: $target: not a .$ext\n";
-	$by_stem{$stem} or die "mkman: $target: not in catalog\n";
+	my ($name) = @_;
+	my ($stem, $ext) = $name =~ m{\A(.*)\.([^./]+)\z}
+		or die "mkman: $name: no suffix\n";
+	my $hit = $by_stem{$stem} or die "mkman: $name: not in catalog\n";
+	($hit->[0], $hit->[1], $stem, $ext);
 }
 
 sub slurp
@@ -244,6 +297,8 @@ sub href
 	my ($to, $from) = @_;
 	my ($path, $frag) = $to =~ /\A([^#]*)(#.*)?\z/s;
 	my $rel = length $path ? relapath($path, $from) : '';
+	# (to the page itself: its own name, not the directory it is in)
+	($rel = $path) =~ s{\A.*/}{} if $rel eq '' && length $path && $path !~ m{(?:\A|/)index\.html\z};
 	if ($pretty) {
 		$rel =~ s{(\A|/)index\.html\z}{$1};
 		$rel =~ s{\.html\z}{};
@@ -425,15 +480,19 @@ sub nav
 		sort keys %have ];
 }
 
+# canonical_of is where the page is to be found by search engines, if
+# not here: a permalink of the newest release is the same page as the
+# one in man/ (as MetaCPAN does with /pod/NAME), until there is a newer.
 sub render
 {
 	my ($template, $loc, $out, %v) = @_;
+	my $canon = delete $v{canonical_of};
 	my $text = '';
 	$tt->process($template, {
 		wide => 0, description => '', part => '',
 		%v,
 		location => $loc,
-		canonical => canonical($loc),
+		canonical => canonical(defined $canon ? $canon : $loc),
 		home => href('index.html', $loc),
 		css => href('assets/man.css', $loc) . '?v=' . css_version(),
 		nav => nav($loc),
@@ -448,28 +507,43 @@ sub xref
 	JSON::PP->new->utf8->decode(slurp($file));
 }
 
-# What the template needs to know of a page
+# What the template needs to know of a page, as seen from $loc: the
+# permalink ($perma) or what man/ has.
 sub page_info
 {
-	my ($p, $loc, $X) = @_;
+	my ($p, $loc, $X, $perma) = @_;
 	my $r = $p->{release};
+	$perma = 1 unless $p->{man};
+	my $stem = $perma ? $p->{perma} : $p->{man};
+	my $x = $X ? $X->{pages}{$p->{perma}} : undef;
+	my $now = $current{part($p->{sec}) . "/$p->{name}"};
 	return {
 		sec => $p->{sec}, part => part($p->{sec}), name => $p->{name},
 		title => "$p->{name}($p->{sec})",
-		desc => $X ? $X->{"$p->{sec} $p->{name}"}{desc} : '',
-		href => href($p->{location}, $loc),
+		desc => $x ? $x->{desc} : '',
+		href => href("$stem.html", $loc),
 		dist => $p->{dist}, version => $p->{version},
 		dist_href => href("dist/$p->{dist}/index.html", $loc),
+		release_href => href("dist/$p->{dist}/$p->{version}/index.html", $loc),
 		path => $p->{path},
 		source => "$r->{repo}/blob/$r->{commit}/$p->{path}",
-		nroff => href("man/" . part($p->{sec}) . "/$p->{name}.$p->{sec}", $loc),
-		patched => -e "patch/$p->{cache}.patch" ? 1 : 0,
+		nroff => href("$stem.$p->{sec}", $loc),
+		latest => $p->{latest} ? 1 : 0,
+		perma => $perma ? 1 : 0,
+		perma_href => href("$p->{perma}.html", $loc),
+		perma_url => canonical("$p->{perma}.html"),
+		perma_path => $base . "$p->{perma}",
+		# the newest page of that name, which may be of another dist
+		newest_href => $now ? href($now->{location}, $loc)
+			: href("dist/$p->{dist}/index.html", $loc),
+		newest_version => $now ? $now->{version} : '',
+		patched => -e "patch/$p->{perma}.pod.patch" ? 1 : 0,
 	};
 }
 
 sub release_info
 {
-	my ($r) = @_;
+	my ($r, $loc) = @_;
 	return {
 		dist => $r->{dist}, version => $r->{version}, tag => $r->{tag},
 		commit => $r->{commit}, short => $r->{short}, date => $r->{day},
@@ -477,6 +551,10 @@ sub release_info
 		tree => "$r->{repo}/tree/$r->{commit}",
 		tag_href => "$r->{repo}/releases/tag/$r->{tag}",
 		latest => $latest{$r->{dist}} == $r ? 1 : 0,
+		(defined $loc ? (
+			href => href("dist/$r->{dist}/$r->{version}/index.html", $loc),
+			url => canonical("dist/$r->{dist}/$r->{version}/index.html"),
+		) : ()),
 	};
 }
 
@@ -494,18 +572,18 @@ sub spew_if_changed
 	spew($file, $text, ':raw');
 }
 
-# The page, from src/ to the cache: with its patch, if any.  What is
-# applied is the patch of patch/NAME.pod.patch (see the README).
+# The page, from src/ to the cache: with its patch, if any, which is
+# of a release (see the README).  It goes to the permalink's copy,
+# and to man/'s, if it is in man/ too.
 sub prep
 {
 	my ($p) = @_;
 	my $src = $p->{src};
 	-f $src or die "mkman: $src is missing (run ./snapshot $p->{dist})\n";
-	my $out = "$cdir/$p->{cache}";
-	my $tmp = "$out.tmp$$";
-	make_path(dirname($out));
+	my $tmp = "$cdir/$p->{perma}.pod.tmp$$";
+	make_path(dirname($tmp));
 	copy($src, $tmp) or die "mkman: copy $src: $!\n";
-	my $patch = "patch/$p->{cache}.patch";
+	my $patch = "patch/$p->{perma}.pod.patch";
 	if (-e $patch) {
 		# fuzz is not allowed: a hunk that lands somewhere else is
 		# worse than one that does not land (the same as ./upgrade)
@@ -516,23 +594,47 @@ sub prep
 	}
 	my $text = slurp($tmp);
 	unlink $tmp;
-	spew_if_changed($out, $text);
+	spew_if_changed("$cdir/$_.pod", $text) for grep { defined } $p->{perma}, $p->{man};
 }
 
 $cmd{xref} = sub {
 	@_ and die "usage: mkman xref\n";
 	my %X;
-	for my $p (@current) {
+	for my $p (@page) {
 		prep($p);
-		my $file = "$cdir/$p->{cache}";
+		my $file = "$cdir/$p->{perma}.pod";
 		my (undef, $anchors) = format_pod($file);
-		$X{"$p->{sec} $p->{name}"} = {
+		$X{pages}{$p->{perma}} = {
 			anchors => $anchors,
 			desc => describe($file),
 		};
 	}
+	for my $r (@release) {
+		my $id = "$r->{dist}/$r->{version}";
+		my $text = slurp("src/$id/RELEASE");
+		spew_if_changed("$cdir/dist/$id/RELEASE", $text);
+		spew_if_changed("$cdir/dist/$r->{dist}/RELEASE", $text)
+			if $latest{$r->{dist}} == $r;
+		$X{releases}{$id} = {
+			map({ ($_ => $r->{$_}) } qw( tag commit date repo )),
+			latest => $latest{$r->{dist}} == $r ? JSON::PP::true : JSON::PP::false,
+		};
+	}
 	spew_if_changed("$cdir/xref.json",
 		JSON::PP->new->utf8->canonical->pretty->encode(\%X));
+
+	# What is no longer in the build (a page or a release that is
+	# gone, or a repository left out) goes from the cache, or its
+	# rule would still find its source there.
+	my %keep = map { ("$cdir/$_.pod" => 1) } map { grep { defined } $_->{perma}, $_->{man} } @page;
+	$keep{"$cdir/dist/$_->{dist}/$_->{version}/RELEASE"} = 1 for @release;
+	$keep{"$cdir/dist/$_/RELEASE"} = 1 for keys %latest;
+	require File::Find;
+	File::Find::find({ no_chdir => 1, wanted => sub {
+		-f $_ && /(?:\.pod|\/RELEASE)\z/ && !$keep{$_} or return;
+		unlink $_ or die "mkman: $_: $!\n";
+		print STDERR "mkman: removed $_\n";
+	} }, grep { -d } "$cdir/man", "$cdir/dist");
 };
 
 # Where a link goes: a page of ours (and an anchor in it), or not.
@@ -582,21 +684,29 @@ sub item_keys
 }
 
 $cmd{page} = sub {
-	@_ == 1 or die "usage: mkman page TARGET\n";
-	my ($target) = @_;
-	my $p = page_of($target, 'html');
-	my $loc = $p->{location};
+	@_ == 1 or die "usage: mkman page SOURCE\n";
+	my ($p, $perma, $stem, $ext) = page_of($_[0]);
+	$ext eq 'pod' || $ext eq 'html' or die "mkman: $_[0]: not a .pod or .html\n";
+	my $loc = "$stem.html";
 	my $X = xref();
 	my @error;
 
-	my %by_name;
+	# A link to a page of the same release goes to that release's
+	# page (its permalink, if this is one, so that a permalink stays
+	# with its own release); any other, to the newest (in man/).
+	my (%mine, %by_name);
+	push @{ $mine{$_->{name}} }, $_ for grep { $_->{release} == $p->{release} } @page;
 	push @{ $by_name{$_->{name}} }, $_ for @current;
+	my $where = sub {
+		my ($q) = @_;
+		$perma && $q->{release} == $p->{release} ? "$q->{perma}.html" : $q->{location};
+	};
 
 	my $local = sub {
 		my ($q, $section, $what) = @_;
 		my $frag = '';
 		if (defined $section) {
-			my $a = $X->{"$q->{sec} $q->{name}"}{anchors};
+			my $a = $X->{pages}{$q->{perma}}{anchors};
 			my $id = find_anchor($a, $section);
 			defined $id or do {
 				push @error, "$what: no section \"$section\" in $q->{name}($q->{sec})";
@@ -604,14 +714,14 @@ $cmd{page} = sub {
 			};
 			$frag = "#$id";
 		}
-		href($q == $p ? '' : $q->{location}, $loc) . $frag;
+		href($q == $p ? '' : $where->($q), $loc) . $frag;
 	};
 
 	my $pod_link = sub {
 		my ($to, $section) = @_;
 		my $what = 'L<' . (defined $to ? $to : '') . (defined $section ? "/$section" : '') . '>';
 		return $local->($p, $section, $what) unless defined $to;
-		if (my $q = $by_name{$to}) {
+		if (my $q = $mine{$to} || $by_name{$to}) {
 			@$q == 1 or do { push @error, "$what: which? "
 				. join(', ', map { "$_->{name}($_->{sec})" } @$q); return undef };
 			return $local->($q->[0], $section, $what);
@@ -636,7 +746,7 @@ $cmd{page} = sub {
 		my ($name, $sec) = $to =~ /\A\s*([^\s(]+)\s*(?:\(\s*([^\s)]+)\s*\))?\s*\z/
 			or return undef;
 		$sec = 1 unless defined $sec;
-		for my $q (@current) {
+		for my $q ((map { @$_ } values %mine), @current) {
 			return $local->($q, $section, "L<$to>")
 				if $q->{name} eq $name && part($q->{sec}) eq part($sec);
 		}
@@ -649,27 +759,28 @@ $cmd{page} = sub {
 		$fmt;
 	};
 
-	my ($body, $anchors) = format_pod("$cdir/$p->{cache}",
+	my ($body, $anchors) = format_pod("$cdir/$stem.pod",
 		pod_link => $pod_link, man_link => $man_link);
 	@error and die map { "mkman: $p->{name}($p->{sec}): $_\n" } @error;
 	my ($html, $toc) = dress($body);
 
-	render('pod.tt', $loc, $target,
-		page => page_info($p, $loc, $X),
-		release => release_info($p->{release}),
+	render('pod.tt', $loc, $loc,
+		canonical_of => $p->{location},
+		page => page_info($p, $loc, $X, $perma),
+		release => release_info($p->{release}, $loc),
+		newest => release_info($latest{$p->{dist}}, $loc),
 		toc => $toc,
 		body => $html,
 	);
 };
 
 $cmd{nroff} = sub {
-	@_ == 1 or die "usage: mkman nroff TARGET\n";
-	my ($target) = @_;
-	my ($stem, $ext) = $target =~ /\A(.*)\.([^.\/]+)\z/
-		or die "mkman: $target: no section suffix\n";
-	my $p = $by_stem{$stem} or die "mkman: $target: not in catalog\n";
-	$ext eq $p->{sec} || $ext eq part($p->{sec})
-		or die "mkman: $target: $p->{name} is in section $p->{sec}\n";
+	@_ == 1 or die "usage: mkman nroff SOURCE\n";
+	my ($p, $perma, $stem, $ext) = page_of($_[0]);
+	$ext eq 'pod' || $ext eq $p->{sec} || $ext eq part($p->{sec})
+		or die "mkman: $_[0]: $p->{name} is in section $p->{sec}\n";
+	$ext ne 'pod' || defined $OUT
+		or die "mkman: $_[0]: which file (-o)?\n";
 	my $r = $p->{release};
 	my $pm = Pod::Man->new(
 		name => $p->{name},
@@ -681,8 +792,37 @@ $cmd{nroff} = sub {
 	);
 	my $out = '';
 	$pm->output_string(\$out);
-	$pm->parse_file("$cdir/$p->{cache}");
-	spew("$bdir/" . (defined $OUT ? $OUT : $target), $out, ':raw');
+	$pm->parse_file("$cdir/$stem.pod");
+	spew("$bdir/" . (defined $OUT ? $OUT : $_[0]), $out, ':raw');
+};
+
+sub sorted
+{
+	sort { part($a->{sec}) <=> part($b->{sec}) || lc $a->{name} cmp lc $b->{name} } @_;
+}
+
+# The page of a dist (dist/DIST/, which is of its newest release, and
+# moves on), or of one release (dist/DIST/VERSION/, which stays).
+$cmd{release} = sub {
+	@_ == 1 or die "usage: mkman release SOURCE\n";
+	my ($dist, $version) = $_[0] =~ m{\Adist/([^/]+)/(?:([^/]+)/)?(?:RELEASE|index\.html)\z}
+		or die "mkman: $_[0]: not dist/DIST[/VERSION]/RELEASE\n";
+	$latest{$dist} or die "mkman: $_[0]: no dist $dist in catalog\n";
+	my $r = defined $version ? $release{"$dist/$version"} : $latest{$dist};
+	$r or die "mkman: $_[0]: no release $version of $dist in catalog\n";
+	my $perma = defined $version;
+	my $loc = $perma ? "dist/$dist/$version/index.html" : "dist/$dist/index.html";
+	my $X = xref();
+	render('dist.tt', $loc, $loc,
+		canonical_of => $r == $latest{$dist} ? "dist/$dist/index.html" : $loc,
+		dist => $dist,
+		perma => $perma ? 1 : 0,
+		this => release_info($r, $loc),
+		newest => release_info($latest{$dist}, $loc),
+		dist_href => href("dist/$dist/index.html", $loc),
+		releases => [ map { release_info($_, $loc) } reverse grep { $_->{dist} eq $dist } @release ],
+		pages => [ map { page_info($_, $loc, $X, $perma) } sorted(grep { $_->{release} == $r } @page) ],
+	);
 };
 
 $cmd{index} = sub {
@@ -690,7 +830,7 @@ $cmd{index} = sub {
 	my ($target) = @_;
 	my $X = xref();
 	my $loc = $target;
-	my @sorted = sort { part($a->{sec}) <=> part($b->{sec}) || lc $a->{name} cmp lc $b->{name} } @current;
+	my @sorted = sorted(@current);
 
 	my %dists;
 	$dists{$_->{dist}} = 1 for @release;
@@ -720,20 +860,142 @@ $cmd{index} = sub {
 		@$s or die "mkman: $target: no pages in section $1\n";
 		render('section.tt', $loc, $target,
 			title => "Section $1: $SECTION{$1}", part => $1, sections => $s);
-	} elsif ($target =~ m{\Adist/([^/]+)/index\.html\z}) {
-		my $dist = $1;
-		$latest{$dist} or die "mkman: $target: no dist $dist in catalog\n";
-		render('dist.tt', $loc, $target,
-			dist => $dist,
-			latest => release_info($latest{$dist}),
-			releases => [ map { release_info($_) } reverse grep { $_->{dist} eq $dist } @release ],
-			pages => [ map { page_info($_, $loc, $X) } grep { $_->{release} == $latest{$dist} } @sorted ],
-		);
+	} elsif ($target =~ m{\Adist/[^/]+/(?:[^/]+/)?index\.html\z}) {
+		$cmd{release}->($target);
 	} else {
 		die "mkman: $target: not an index I know of\n";
 	}
 };
 
+###
+### rules: the generated parts of Makefile.in and MANIFEST
+###
+
+# A name as Makefile.in and MANIFEST have it: what is not a letter,
+# digit or one of `_.+,@-' goes in a string literal, ${"A::B"}.
+sub mk_name
+{
+	my ($s) = @_;
+	return $s if $s =~ /\A[\w.+,\@-]+\z/a;
+	$s =~ s/([\\"])/\\$1/g;
+	qq{\${"$s"}};
+}
+
+sub mk_path
+{
+	my @seg = split m{/}, $_[0];
+	my ($last, $ext) = pop(@seg) =~ m{\A(.*?)((?:\.\w+)?)\z}s;
+	join '/', (map { mk_name($_) } @seg), mk_name($last) . $ext;
+}
+
+# The suffixes a page is had for man(1) by: 3pm and 3, or 1.
+sub nroff_exts
+{
+	my ($p) = @_;
+	my $part = part($p->{sec});
+	$p->{sec} eq $part ? ($part) : ($p->{sec}, $part);
+}
+
+# Replace what is between `# {{{ begin NAME' and `# }}} end' in $file
+# with @lines (indented as the begin line is).
+sub splice_block
+{
+	my ($file, $name, @lines) = @_;
+	my $text = slurp($file, ':encoding(UTF-8)');
+	my $re = qr/^([ \t]*)(\# \{\{\{ begin \Q$name\E(?=[ \t\n])[^\n]*\n).*?^([ \t]*\# \}\}\} end\b[^\n]*\n)/ms;
+	my $n = 0; $n++ while $text =~ /$re/g;
+	$n == 1 or die "mkman: $file: "
+		. ($n ? "more than one" : "no") . " `# {{{ begin $name' ... `# }}} end'\n";
+	$text =~ s{$re}{
+		my ($ind, $begin, $end) = ($1, $2, $3);
+		$ind . $begin . join('', map { length $_ ? ($_ =~ /\A\t/ ? '' : $ind) . "$_\n" : "\n" } @lines) . $end
+	}e;
+	if (slurp($file, ':encoding(UTF-8)') ne $text) {
+		spew($file, $text);
+		print STDERR "mkman: wrote $file ($name)\n";
+	}
+}
+
+$cmd{rules} = sub {
+	@_ and die "usage: mkman rules\n";
+	settle();
+	my $hdr = '# (written by ./mkman rules, from catalog: change that, not this)';
+	my $how = sub { $want{$_[0]{release}{rname}} ? 'WANT' : 'NEED' };
+	my @man = grep { $_->{man} } @page;
+	my %part = map { (part($_->{sec}) => $how->($_)) } reverse @current;
+	$part{part($_->{sec})} = 'NEED' for grep { $how->($_) eq 'NEED' } @current;
+
+	my @html = ((map { mk_path("$_->{man}.html") } @man),
+		(map { mk_path("$_->{perma}.html") } @page));
+	my @nroff = ((map { my $p = $_; join ' ', map { mk_path("$p->{man}.$_") } nroff_exts($p) } @man),
+		(map { my $p = $_; join ' ', map { mk_path("$p->{perma}.$_") } nroff_exts($p) } @page));
+	my @dist = map {
+		my $d = $_;
+		("dist/$d/index.html",
+		 map { "dist/$d/$_->{version}/index.html" } grep { $_->{dist} eq $d } @release)
+	} do { my %s; grep { !$s{$_}++ } map { $_->{dist} } @release };
+	my $cont = sub { map { "$_ \\" } @_ };
+
+	splice_block('Makefile.in', 'rules',
+		$hdr,
+		'',
+		'# the pages: in man/, of the newest release of each dist; in',
+		'# dist/DIST/VERSION/man/, of every release, for good (the permalinks)',
+		$cont->(@html),
+		"\t: \${B}/\${c}/\${\@:R}.pod JUST:\${B}/\${c}/xref.json JUST:\${B}/\${b}/assets/man.css \${A}/mkman",
+		"\tcd -- \${A:Q} && \${^X} mkman -B \${B:Q} -o \${\@} page \${<}",
+		'',
+		'# the same, for man(1): a module\'s as both .3pm and .3 (the same file)',
+		$cont->(@nroff),
+		"\t: \${B}/\${c}/\${\@:R}.pod JUST:\${B}/\${c}/xref.json \${A}/mkman",
+		"\tcd -- \${A:Q} && \${^X} mkman -B \${B:Q} -o \${\@} nroff \${<}",
+		'',
+		'# a dist (dist/DIST/, its newest release) and each of its releases',
+		'# (dist/DIST/VERSION/), from what ./mkman xref says of it in ${c}:',
+		'# without it (./snapshot did not find the repository), no page',
+		$cont->(@dist),
+		"\t: \${B}/\${c}/\${\@:H}/RELEASE JUST:\${B}/\${c}/xref.json JUST:\${B}/\${b}/assets/man.css \${A}/mkman",
+		"\tcd -- \${A:Q} && \${^X} mkman -B \${B:Q} -o \${\@} release \${<}",
+		'',
+		'# the pages that list pages',
+		$cont->('index.html', 'man/index.html', map { "man/$_/index.html" } sort keys %part),
+		"\t: \${a}/ JUST:\${B}/\${c}/xref.json JUST:\${B}/\${b}/assets/man.css \${A}/mkman",
+		"\tcd -- \${A:Q} && \${^X} mkman -B \${B:Q} -o \${\@} index \${\@:S///}",
+	);
+
+	my %dist_how;
+	for my $r (@release) { $dist_how{$r->{dist}} = $want{$r->{rname}} ? 'WANT' : 'NEED' }
+	my $goal = sub { my ($how, $name) = @_; sprintf "%s %s", $how, $name };
+	splice_block('MANIFEST', 'site',
+		$hdr,
+		(map { my $p = $_; map { $goal->($how->($p), mk_path("$p->{man}.$_")) } nroff_exts($p) } @man),
+		'',
+		'# and as each release has them',
+		(map { my $p = $_; map { $goal->($how->($p), mk_path("$p->{perma}.$_")) } nroff_exts($p) } @page),
+	);
+	splice_block('MANIFEST', 'site-det',
+		$hdr,
+		(map { $goal->($part{$_}, "man/$_/index.html") } sort keys %part),
+		'',
+		(map {
+			my $d = $_;
+			($goal->($dist_how{$d}, "dist/$d/index.html"),
+			 map { $goal->($dist_how{$d}, "dist/$d/$_->{version}/index.html") }
+				grep { $_->{dist} eq $d } @release)
+		} do { my %s; grep { !$s{$_}++ } map { $_->{dist} } @release }),
+		'',
+		(map { $goal->($how->($_), mk_path("$_->{man}.html")) } @man),
+		'',
+		'# and as each release has them',
+		(map { $goal->($how->($_), mk_path("$_->{perma}.html")) } @page),
+	);
+};
+
 $cmd{$cmd} or die "mkman: what is `$cmd'?\n";
+unless ($cmd eq 'rules') {
+	configure();
+	have();
+	settle();
+}
 $cmd{$cmd}->(@ARGV);
 exit 0;

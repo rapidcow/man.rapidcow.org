@@ -1,17 +1,34 @@
 [%#
- # dist.tt -- a distribution: its releases and the pages of the
- # newest one.  mkman gives dist, latest (a release, as in pod.tt),
- # releases (newest first), pages (as in pod.tt).
+ # dist.tt -- a distribution, or one release of it: its releases and
+ # its pages.  mkman gives dist, dist_href, perma (this is the page of
+ # one release, dist/DIST/VERSION/, which stays; or else of the dist,
+ # dist/DIST/, which is of its newest), this (the release, as in
+ # pod.tt), newest (its newest release), releases (newest first),
+ # pages (as in pod.tt: of this release, linked to their permalinks
+ # if perma, or else to man/).
 -%]
-[% title = "$dist $latest.version";
-   description = "Manual pages of $dist $latest.version" -%]
+[% title = "$dist $this.version";
+   description = "Manual pages of $dist $this.version" -%]
 [% WRAPPER layout.tt -%]
 <article class="listing">
-<h1>[% dist | html %]</h1>
-<p class="lede">Version [% latest.version | html %], tagged
-<a href="[% latest.tag_href | html %]"><code>[% latest.tag | html %]</code></a>
-at <a href="[% latest.tree | html %]" title="[% latest.commit | html %]"><code>[% latest.short | html %]</code></a>
-on [% latest.date | html %], in <a href="[% latest.repo | html %]">[% latest.repo.remove('^https?://') | html %]</a>.</p>
+[% IF !this.latest -%]
+<p class="oldver" role="note">This is an older release of [% dist | html %].
+The newest is <a href="[% newest.href | html %]">[% newest.version | html %]</a>
+(<a href="[% dist_href | html %]">[% dist | html %]</a>).</p>
+[% END -%]
+<h1>[% dist | html %][% IF perma %] <span class="h1-ver">[% this.version | html %]</span>[% END %]</h1>
+<p class="lede">Version [% this.version | html %], tagged
+<a href="[% this.tag_href | html %]"><code>[% this.tag | html %]</code></a>
+at <a href="[% this.tree | html %]" title="[% this.commit | html %]"><code>[% this.short | html %]</code></a>
+on [% this.date | html %], in <a href="[% this.repo | html %]">[% this.repo.remove('^https?://') | html %]</a>.</p>
+<p class="perma-note">[% IF perma -%]
+This page, and the pages of this release below, stay where they are
+for good[% IF this.latest %]; <a href="[% dist_href | html %]">[% dist | html %]</a>
+moves on to the next release when there is one[% END %].
+[%- ELSE -%]
+For this release as it is, for good, link to
+<a class="permalink" href="[% this.href | html %]"><code>[% this.url.remove('^https?://[^/]+') | html %]</code></a>.
+[%- END %]</p>
 
 <h2>Pages</h2>
 <dl class="pages">
@@ -26,8 +43,8 @@ on [% latest.date | html %], in <a href="[% latest.repo | html %]">[% latest.rep
 <thead><tr><th scope="col">Version</th><th scope="col">Tag</th><th scope="col">Commit</th><th scope="col">Date</th></tr></thead>
 <tbody>
 [% FOREACH r IN releases -%]
-<tr>
-	<td>[% r.version | html %][% IF r.latest %] <span class="tag">latest</span>[% END %]</td>
+<tr[% IF perma && r.version == this.version %] aria-current="page"[% END %]>
+	<td><a href="[% r.href | html %]">[% r.version | html %]</a>[% IF r.latest %] <span class="tag">latest</span>[% END %]</td>
 	<td><a href="[% r.tag_href | html %]"><code>[% r.tag | html %]</code></a></td>
 	<td><a href="[% r.tree | html %]" title="[% r.commit | html %]"><code>[% r.short | html %]</code></a></td>
 	<td>[% r.date | html %]</td>

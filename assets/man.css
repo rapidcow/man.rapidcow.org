@@ -177,6 +177,16 @@ main.wide { max-width: calc(var(--measure) + var(--side) + 4rem); }
 	border: 1px solid var(--rule); color: var(--accent);
 	vertical-align: 0.1em;
 }
+.tag-old { color: var(--fg-mute); }
+
+/* A page of a release that is not the newest (its permalink). */
+.oldver {
+	margin: 1rem 0; padding: 0.6rem 0.9rem;
+	font: 0.9375rem/1.45 var(--sans);
+	background: var(--mark); border-left: 3px solid var(--accent);
+	border-radius: 0 4px 4px 0;
+}
+.permalink code { font-size: 0.8125rem; }
 
 /* Narrow screens: the contents fold away above the page. */
 @media (max-width: 59.99rem) {
@@ -285,6 +295,9 @@ main.wide { max-width: calc(var(--measure) + var(--side) + 4rem); }
 .listing h2 { font-size: 1.125rem; font-weight: 650; }
 .listing h2 a { color: inherit; text-decoration: none; }
 .lede { font-size: 1.125rem; color: var(--fg-mute); }
+.h1-ver { color: var(--fg-mute); font-weight: 500; }
+.perma-note { font: 0.875rem/1.45 var(--sans); color: var(--fg-mute); }
+.releases tr[aria-current] td { background: var(--bg-alt); }
 
 .pages { margin: 0; }
 .pages dt { font-family: var(--mono); font-size: 0.9375rem; margin-top: 0.85rem; overflow-wrap: anywhere; }

@@ -66,7 +66,7 @@ page 1pm RdKw::WwW::SiteConf::Configure             WwW-SiteConf                
 page 1pm RdKw::WwW::SiteConf::Render                WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Render.pod
 page 5pm RdKw::WwW::SiteConf::Syntax                 WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Syntax.pod
 page 3pm RdKw::WwW::SiteConf::Makefile               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm
-page 5pm RdKw::WwW::SiteConf::Manifest               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm
+page 3pm RdKw::WwW::SiteConf::Manifest               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm
 page 3pm RdKw::WwW::SiteConf::Builder               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Bmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Bmake.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Gmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Gmake.pm
