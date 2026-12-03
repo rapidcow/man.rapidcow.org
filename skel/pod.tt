@@ -2,8 +2,14 @@
  # pod.tt -- a manual page.  mkman gives:
  #
  #   page     sec part name title desc href dist version dist_href
- #            path source nroff patched
- #   release  dist version tag commit short date repo tree tag_href latest
+ #            release_href path source nroff latest patched
+ #            perma (this is the permalink, dist/DIST/VERSION/man/...)
+ #            perma_href perma_url perma_path (where that is)
+ #            newest_href newest_version (the page in man/ now, or the
+ #            dist if it has no such page: for a permalink)
+ #   release  dist version tag commit short date repo tree tag_href
+ #            latest href url
+ #   newest   the newest release of the dist, the same way
  #   toc      [ { level id text } ]  (the headings, level 1 for =head1)
  #   body     the HTML of the POD
 -%]
@@ -16,6 +22,13 @@
 	<span class="manhead-mid">User Contributed Perl Documentation</span>
 	<span>[% page.title | html %]</span>
 </div>
+[% IF !release.latest -%]
+<p class="oldver" role="note">This is <strong>[% page.title | html %]</strong> as
+<a href="[% page.release_href | html %]">[% release.dist | html %] [% release.version | html %]</a>
+had it.  The newest release is
+<a href="[% newest.href | html %]">[% newest.version | html %]</a>[% IF page.newest_version %]:
+<a href="[% page.newest_href | html %]">see the page there</a>[% END %].</p>
+[% END -%]
 <div class="page">
 <aside class="side">
 	<nav class="toc" aria-labelledby="toc-h">
@@ -32,13 +45,19 @@
 			<dt>Dist</dt>
 			<dd><a href="[% page.dist_href | html %]">[% release.dist | html %]</a></dd>
 			<dt>Version</dt>
-			<dd>[% release.version | html %][% IF release.latest %] <span class="tag">latest</span>[% END %]</dd>
+			<dd><a href="[% page.release_href | html %]">[% release.version | html %]</a>[% IF release.latest %] <span class="tag">latest</span>[% ELSE %] <span class="tag tag-old">old</span>[% END %]</dd>
 			<dt>Tag</dt>
 			<dd><a href="[% release.tag_href | html %]"><code>[% release.tag | html %]</code></a></dd>
 			<dt>Commit</dt>
 			<dd><a href="[% release.tree | html %]" title="[% release.commit | html %]"><code>[% release.short | html %]</code></a>, [% release.date | html %]</dd>
 			<dt>Source</dt>
 			<dd><a href="[% page.source | html %]"><code>[% page.path | html %]</code></a>[% IF page.patched %] <span class="tag" title="This page has a local patch on top of the release">patched</span>[% END %]</dd>
+			<dt>Permalink</dt>
+			<dd><a class="permalink" href="[% page.perma_href | html %]" title="[% page.perma ? 'This page, as this release has it, for good' : 'This page as ' _ release.dist _ ' ' _ release.version _ ' has it: it stays there when a newer release takes its place here' | html %]"><code>[% page.perma_path | html %]</code></a></dd>
+[% IF page.perma && release.latest -%]
+			<dt>Newest</dt>
+			<dd><a href="[% page.newest_href | html %]">the page as it is now</a></dd>
+[% END -%]
 			<dt>nroff</dt>
 			<dd><a href="[% page.nroff | html %]" download><code>[% page.name | html %].[% page.sec | html %]</code></a></dd>
 		</dl>

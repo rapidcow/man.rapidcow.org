@@ -32,6 +32,7 @@ BUILDING
 
     ./configure -Db=docs
     ./snapshot
+    ./mkman rules        # only after changing catalog (see below)
     ./mkman xref         # the cache and cache/xref.json: before siteconf -g
     siteconf -gA -G redo
     redo                 # all.do: every page of MANIFEST
@@ -83,26 +84,32 @@ URIS
     /dist/WwW-GenLib/                   a distribution: its releases,
                                         and the pages of the newest
 
-/man/ is always the newest release of each dist.  An older release,
-once there is one, goes under its dist, the same way down:
+/man/ is always the newest release of each dist, and moves on with
+it.  Every release, the newest too, also has its pages under its
+dist, the same way down, where they stay for good (the permalinks,
+as MetaCPAN has /release/AUTHOR/DIST-VERSION/):
 
-    /dist/WwW-GenLib/0.02_03/                      (reserved)
-    /dist/WwW-GenLib/0.02_03/man/3/RdKw::WwW::GenLib
+    /dist/WwW-GenLib/0.03_00/                      the release
+    /dist/WwW-GenLib/0.03_00/man/3/RdKw::WwW::GenLib
+    /dist/WwW-GenLib/0.03_00/man/3/RdKw::WwW::GenLib.3pm  (and .3)
 
-(mkman already makes the stem of an older page that way.  Not done
-yet: xref.json only has the newest pages, so links from an older
-page go to the newest ones; and there are no rules for them, nor
-pages that list them.)  Should there ever be other languages, they would be a
+A page links to its permalink (in the side bar), and a permalink to
+the newest page, with a note on top if it is of an older release.
+Links in a permalink to a page of the same release go to that
+release's permalink; to any other page, to the newest (/man/).  The
+canonical URL of the newest release's permalink is its /man/ page,
+until there is a newer release; of an older one, itself.
+
+Should there ever be other languages, they would be a
 prefix on top of all this (/zh/man/3/...): English, which has none,
 is the default.
 
 A page is made under its own name, man/3/RdKw::WwW::GenLib.html,
 which takes redo, GNU Make or Ninja (POSIX make cannot name a file
 with a colon).  The rules are siteconf's whatever the generator, so
-in Makefile.in and MANIFEST the name is written
-${"RdKw::WwW::GenLib"}, since a bare `:' would end a rule's targets;
-in a `# HAVE:' header, RdKw${U+003A}${U+003A}WwW..., since there it
-would end the name.  A link to it is written ./RdKw::WwW::GenLib, or
+in Makefile.in, MANIFEST and a header the name is written
+${"RdKw::WwW::GenLib"}, since a bare `:' would end a rule's targets
+(or the name, in a header).  A link to it is written ./RdKw::WwW::GenLib, or
 it would be read as a URL of scheme RdKw:.  Links have no .html at
 the end (GitHub Pages finds them), unless site_url is not http(s).
 
@@ -114,26 +121,30 @@ ADDING A PAGE OR A RELEASE
     new repository.  `want' on a repo line makes it optional.
  2. ./snapshot (or ./snapshot DIST); commit src/*/*/RELEASE (the
     rest is ignored: CI runs ./snapshot itself).
- 3. mkman: a NEED (or WANT) line for the new src/DIST/VERSION/RELEASE.
+ 3. ./mkman rules, which writes what is between `{{{ begin' and
+    `}}} end' in Makefile.in and MANIFEST from catalog: the rules and
+    goals of every page (in man/ and its permalink), release, dist
+    and section; WANT for those of a `want' repository.  Commit them
+    (CI checks that they are as ./mkman rules writes them).
  4. ./mkman xref, which makes the cache and xref.json (they are not
     rules: see Makefile.in).
- 5. Makefile.in: the page in the lists of the HTML pages and of the
-    nroff pages; dist/DIST/index.html for a new dist.  MANIFEST: the
-    same.  Of a `want' repository, WANT in MANIFEST, and rules that
-    are their own (the prerequisites of a rule cannot change); the
-    index of the dist has the RELEASE for a prerequisite, too.
 
-A newer release of a dist replaces the older one in /man/: change
-VERSION in its page lines (and the paths in Makefile.in) to the new
-one, keeping the older release line (for the list of releases).
+A newer release of a dist takes the place of the older one in /man/:
+add its release line after the older one (the last is the newest),
+and page lines for it, keeping the older release's page lines, which
+are its permalinks now.  (A page line that is dropped is a permalink
+that goes.)
 
 
 PATCHING A PAGE
 
 What is in src/ is as it was released; a fix goes in a patch, which
-is applied to the copy in the cache (cache/man/S/NAME.pod) by ./mkman xref:
+is applied to the copy in the cache (cache/dist/DIST/VERSION/man/S/
+NAME.pod, and so to its copy in cache/man/) by ./mkman xref:
 
-    patch/man/S/NAME.pod.patch
+    patch/dist/DIST/VERSION/man/S/NAME.pod.patch
+
+A patch is of one release, as a permalink is.
 
 Make it against the file in src/ (diff -u), and begin it with a few
 lines that say why (patch(1) skips them):
@@ -143,5 +154,5 @@ lines that say why (patch(1) skips them):
     +++ b/src/...
 
 That is all: mkman xref applies it, and the page says
-that it is patched.  Once the fix is in a release, the patch no
-longer applies (patch(1) takes it for one already applied): delete it.
+that it is patched.  The fix, once it is in a newer release, needs no
+patch there; the older release keeps its own.

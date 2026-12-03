@@ -110,8 +110,15 @@ jobs:
       # The cache (the pages as patched) and what links need to know
       # of every page.  This is a step of its own, before siteconf -g
       # reads the rules: which pages there are depends on the cache.
+      #
+      # First, that the rules and goals between `{{{ begin' and `}}} end'
+      # in Makefile.in and MANIFEST are what catalog says (./mkman rules
+      # writes them; it was not run after catalog was changed if not).
       - name: Cross-references
-        run: ./mkman xref
+        run: |
+          ./mkman rules
+          git diff --exit-code -- Makefile.in MANIFEST
+          ./mkman xref
 
       # GNU Make, for the `::' in the names of the pages (POSIX make
       # cannot have them).  -A: every page must be there, even the ones
