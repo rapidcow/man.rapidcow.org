@@ -31,6 +31,12 @@ MAKE site
 	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm
@@ -85,6 +91,9 @@ MAKE site-det
 	NEED man/3/${"RdKw::WwW::SiteConf"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.html
+	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html
