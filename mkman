@@ -65,7 +65,7 @@ use JSON::PP ();
 use Pod::Man ();
 use Template;
 
-use RdKw::WwW::GenGenLib 0.0100 qw( load_state );
+use RdKw::WwW::GenGenLib 0.0100 qw( load_vars load_opts );
 use RdKw::WwW::GenLib 0.0300 qw( relapath );
 
 binmode STDERR, ':encoding(UTF-8)';
@@ -77,8 +77,8 @@ GetOptions('B=s' => \$B, 'o=s' => \$OUT) && @ARGV
 	or die "usage: $0 [-B dir] [-o file] prep|xref|page|nroff|index ...\n";
 my $cmd = shift @ARGV;
 
-my %S = load_state($B, prog => 'mkman');
-my ($D, $O) = @S{qw( config option )};
+my $D = { load_vars($B, prog => 'mkman') };
+my $O = { load_opts($B, prog => 'mkman') };
 my $bdir = "$B/$D->{b}";
 my $cdir = "$B/$D->{c}";
 
