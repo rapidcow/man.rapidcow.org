@@ -1,4 +1,5 @@
 tag      template-provider/v0.00_00
-commit   80c38c8fc48d0d87aea5310b62c406958542eced
-date     2026-11-24T12:33:57-06:00
+commit   390d0d3ae95c8fdca4c61be1f331657a4c762253
+date     2026-11-30T13:16:38-06:00
 repo     https://github.com/rapidcow/siteconf
+rev      HEAD
