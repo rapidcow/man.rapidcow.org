@@ -1,0 +1,73 @@
+$ ~/tree/utils/diff-range ORIG_HEAD 0 HEAD
+ORIG = fcd359d859ad6a18730405ada6093caa083dc678 (ORIG_HEAD)
+HEAD = ef74b8acbe8315b5252a80dbe121f4f8e9b30223 (HEAD)
+ 0:  fcd359d =  0:  ef74b8a I FORGOT TO WRITE CHECKSUM
+ 1:  8be5696 =  1:  13cb74b snapshot here
+ 2:  9ec3336 =  2:  aa9c3bf Merge branch `gh-pages' of macmini:my/site/www-man into gh-pages
+ 3:  bcce063 =  3:  d277914 Org man page sects 1/5
+ 4:  88ca07c =  4:  d018dc1 Merge branch `gh-pages' of rpi-4b:net/github.com/rapidcow/man.rapidcow.org into gh-pages
+ 5:  66f388f =  5:  72a5563 migrate to the fancy names
+ 6:  0f89757 =  6:  4629e8b checksum
+ 7:  668606d =  7:  a7c4637 re-tag some guys
+ 8:  e461eb1 =  8:  4b53a60 checksum
+ 9:  1625d78 =  9:  1062ff0 bypass $@ spoofing
+10:  78435f0 = 10:  8078b57 add new pages
+11:  17a50d2 = 11:  0c0c5bf get rid of load_state
+12:  abedc98 = 12:  2f7a3db snapshot
+13:  c3c6dcd = 13:  0c28fdf Merge branch `gh-pages' of macmini:my/site/www-man into gh-pages
+14:  2b225ee = 14:  6e63297 fix for redo
+15:  5482bbd = 15:  0bd9310 fill in missing rule
+16:  f3a8d0b = 16:  6fdd3e4 HEAD rebuild
+17:  61609c8 = 17:  9b27cb0 Follow Backend => Builder rename
+18:  0e1e865 = 18:  d8a19a0 Doc build test
+19:  4a4ab9f = 19:  9c8156e we need an explicit base_url now....
+20:  c1acb64 = 20:  3a7a880 change to namespace
+21:  32dd820 = 21:  ede74c2 now you
+22:  770def1 = 22:  f4b41e5 mild tweaks
+23:  b54e164 = 23:  f554892 update checksum
+24:  7f37220 = 24:  e190010 stupid update
+25:  c0d95ad = 25:  1b1aaad siteconf retag
+26:  67c05ed = 26:  8f6762c pin stuff
+27:  05db68a = 27:  2ff4fb9 now we can stop faking
+28:  1410849 = 28:  5cc7bb9 Re-generate hashes
+29:  ec115dd = 29:  bbe1520 We are on GitHub pages
+30:  713f369 = 30:  3e493c6 check sum in Ci!
+31:  45ba29e = 31:  39c334a Checksum....
+32:  97126b0 = 32:  362ad95 Merge branch `gh-pages' of macmini:my/site/man.rapidcow.org into gh-pages
+33:  ca5465b = 33:  7e8a25c smoke-test this
+34:  7de5a93 = 34:  0807a7c wrap checksum in something nicer
+35:  c8b6d5f = 35:  f13dacd hash deterministic files
+36:  5f63df8 = 36:  25700a2 Check sum!  (only on deterministic files)
+37:  05aab8d = 37:  0aaab30 NEW new snapshot
+38:  d698244 = 38:  ff561f7 just use master
+39:  2ea64c9 = 39:  fbf4683 New snapshot
+40:  0b991e3 = 40:  50c8592 Stop referencing patches
+41:  408d276 = 41:  b9478f4 Skip the patch
+42:  dbfe9c3 = 42:  a253213 Ignore the files produced by FreeBSD redo
+43:  81f3ed8 = 43:  2560581 PREVIEW snapshot after xref fixes
+44:  986bb33 = 44:  72fd746 Merge branch 'gh-pages' of macmini:my/site/man.rapidcow.org into gh-pages
+45:  c1988c3 = 45:  41ca4e7 Provisionally use HEAD build
+46:  6aaf879 = 46:  bf22108 Run snapshot in CI
+47:  fab6ed9 = 47:  8bea731 rename cache dir && get rid of -Dclean
+48:  cf425bb = 48:  20bf92d Update docs && switch to redo
+49:  f29732e = 49:  3ad50e8 please keep those tags
+50:  e04c4eb = 50:  7bb574f colons work now
+51:  8c07119 = 51:  47e1bbb change these
+52:  1e94d07 = 52:  8c1f199 actually stuff
+53:  04194d2 = 53:  1161294 huh you?
+54:  10eb987 = 54:  08246cd WRAP
+55:  a3a41d9 = 55:  1154830 Revert "upgrade upgrade"
+56:  5ca4ad1 = 56:  236525f upgrade upgrade
+57:  e39e3ef = 57:  ed9ca71 this comment is also irrelevant to us
+58:  eb033ac = 58:  f3e67ec proper init
+59:  d1998a1 ! 59:  a9fa61b Import html/man from www.git
+--- a/d1998a18ab575cd1d54ad74300a17680350f071d	2026-11-02 06:53:44.000000000 +0000
++++ b/a9fa61b1d954ffafea1a1b44ec5d06412a77b21d	2026-11-02 06:53:44.000000000 +0000
+@@ -1,6 +1,6 @@
+ tree 5026f92b6d193d2092ab7cadf73f653b6d2b0f6f
+-author Ethan Meng <Ethan Meng rapidcow@RCs-T480s.local> 1739176526 -0600
++author Ethan Meng <rapidcow@RCs-T480s.local> 1739176526 -0600
+ committer Ethan Meng <rapidcow@RCs-T480s.local> 1793602424 -0600
+ 
+ Import html/man from www.git
+ 
