@@ -12,7 +12,7 @@
 #   MY/option.mk, so the options are configure's defaults again;
 #   then ./configure -DA=here -DB=there -Db=docs -Dc=cache (docs/
 #   is what ./checksum hashes, by name, so it must not move),
-#   siteconf -g -G redo with site-det a goal of its own, and redo
+#   ./mkman xref there, siteconf -g -G redo with site-det a goal of its own, and redo
 #   all there.  ./checksum then runs in that directory, and what it
 #   wrote is copied back here (or, with -c, ours is copied there
 #   first, to compare against).
@@ -64,6 +64,9 @@ cp MY/config.mk "${dir}/MY/config.mk" || exit 2
 
 ./configure -q -DA="${here}" -DB="${dir}" \
 	-Db=docs -Dc=cache || die "./configure failed"
+# the cache, which the rules read (see Makefile.in): it is of the
+# build directory too
+./mkman -B "${dir}" xref || die "./mkman xref failed"
 siteconf -q -g -B "${dir}" -G redo -t ,site -t site-det ||
 	die "siteconf -g failed"
 (cd "${dir}" && redo all) || die "redo all failed"
