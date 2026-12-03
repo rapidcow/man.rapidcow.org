@@ -27,16 +27,16 @@ MAKE site
 	NEED man/3/${"RdKw::WwW::GenLib"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.3
+	NEED man/1/${"RdKw::WwW::SiteConf::Configure"}.1pm
+	NEED man/1/${"RdKw::WwW::SiteConf::Configure"}.1
+	NEED man/1/${"RdKw::WwW::SiteConf::Render"}.1pm
+	NEED man/1/${"RdKw::WwW::SiteConf::Render"}.1
+	NEED man/5/${"RdKw::WwW::SiteConf::Syntax"}.5pm
+	NEED man/5/${"RdKw::WwW::SiteConf::Syntax"}.5
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.3
-	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3pm
-	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.3
+	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.5pm
+	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.5
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.3
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.3pm
@@ -58,6 +58,11 @@ MAKE site
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3pm
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.3
 
+	WANT man/3/${"RdKw::Algo::BSearch"}.3pm
+	WANT man/3/${"RdKw::Algo::BSearch"}.3
+	WANT man/3/${"RdKw::IPC::Unix"}.3pm
+	WANT man/3/${"RdKw::IPC::Unix"}.3
+
 MAKE site-det
 	NEED index.html                     # https://man.rapidcow.org/
 	NEED robots.txt
@@ -66,6 +71,7 @@ MAKE site-det
 	NEED man/index.html                 # every page
 	NEED man/1/index.html               # by section
 	NEED man/3/index.html
+	NEED man/5/index.html
 
 	NEED dist/I18N-CodeSets/index.html  # by distribution
 	NEED dist/L10N-TextDomain/index.html
@@ -78,6 +84,8 @@ MAKE site-det
 	NEED dist/WwW-SiteConf-Redo/index.html
 	NEED dist/WwW-SiteConf-Doit/index.html
 	NEED dist/WwW-SiteConf-Task/index.html
+	WANT dist/Algo-BSearch/index.html
+	WANT dist/IPC-Unix/index.html
 
 	NEED man/1/siteconf.html
 
@@ -89,11 +97,11 @@ MAKE site-det
 	NEED man/3/${"RdKw::WwW::GenGenLib::Template::Provider"}.html
 	NEED man/3/${"RdKw::WwW::GenLib"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Configure"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Render"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Syntax"}.html
+	NEED man/1/${"RdKw::WwW::SiteConf::Configure"}.html
+	NEED man/1/${"RdKw::WwW::SiteConf::Render"}.html
+	NEED man/5/${"RdKw::WwW::SiteConf::Syntax"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Makefile"}.html
-	NEED man/3/${"RdKw::WwW::SiteConf::Manifest"}.html
+	NEED man/5/${"RdKw::WwW::SiteConf::Manifest"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Bmake"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Gmake"}.html
@@ -104,3 +112,5 @@ MAKE site-det
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Doit"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::Builder::Task"}.html
 	NEED man/3/${"RdKw::WwW::SiteConf::L10N"}.html
+	WANT man/3/${"RdKw::Algo::BSearch"}.html
+	WANT man/3/${"RdKw::IPC::Unix"}.html

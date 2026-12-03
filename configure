@@ -2,7 +2,7 @@
 #
 # configure -- written by `siteconf -i' version 0.03_00.
 #
-# options: -P web -Sa=. -Sb=docs -Sc=cache -Owww.site_url=https://man.rapidcow.org -Owww.base_url=/ -MRdKw::WwW::GenGenLib::Template::Provider
+# options: -P web -Sa=. -Sb=docs -Sc=cache -Owww.site_url=https://man.rapidcow.org -Owww.base_url=/ -Dproj.siteconf=../../project/siteconf -Dlibp5.Algo_BSearch=../../lib/perl5/Algo-BSearch -Dlibp5.IPC_Unix=../../lib/perl5/IPC-Unix -MRdKw::WwW::GenGenLib::Template::Provider
 #
 
 use utf8;
@@ -79,7 +79,7 @@ BEGIN {
 		[ "RdKw::WwW::GenLib", "0.03_00" ],
 		[ "Template", 0 ],
 
-	);
+);
 }
 
 # The `web' preset: Template Toolkit static site generator.
@@ -169,6 +169,9 @@ our %Dd = (
 	b => "docs",
 	c => "cache",
 	e => ".ok",
+	"libp5/Algo_BSearch" => "../../lib/perl5/Algo-BSearch",
+	"libp5/IPC_Unix" => "../../lib/perl5/IPC-Unix",
+	"proj/siteconf" => "../../project/siteconf",
 );
 our %Od = (
 	"www/base_url" => "/",
@@ -179,7 +182,7 @@ our %OK = ();
 
 # Help text: [ flag, description, default ]
 # The default is deferred in a lambda for some reason.
-our @DHELP = (
+our @VARHELP = (
 	[ '-DA', N__('Project root, seen from current directory'),
 		sub { ('%#Q', $Dd{A}); } ],
 	[ '-DB', N__('Build directory, seen from the source tree'),
@@ -196,12 +199,15 @@ our @DHELP = (
 		sub { ('%#Q', $Dd{F}); } ],
 	[ '-De', N__('Directory marker'),
 		sub { ('%#Q', $Dd{e}); } ],
+	[ "-Dlibp5.Algo_BSearch", "", sub { defined $Dd{"libp5/Algo_BSearch"} ? ('%#Q', $Dd{"libp5/Algo_BSearch"}) : (); } ],
+	[ "-Dlibp5.IPC_Unix", "", sub { defined $Dd{"libp5/IPC_Unix"} ? ('%#Q', $Dd{"libp5/IPC_Unix"}) : (); } ],
+	[ "-Dproj.siteconf", "", sub { defined $Dd{"proj/siteconf"} ? ('%#Q', $Dd{"proj/siteconf"}) : (); } ],
 );
-our @OHELP = (
+our @OPTHELP = (
 	[ "-Owww.base_url", "", sub { defined $Od{"www/base_url"} ? ('%#Q', $Od{"www/base_url"}) : (); } ],
 	[ "-Owww.site_url", "", sub { defined $Od{"www/site_url"} ? ('%#Q', $Od{"www/site_url"}) : (); } ],
 );
-our @HELP = (
+our @FLAGHELP = (
 	[ '-C', N__("Code set overrides (see I18N::CodeSets)") ],
 	[ '-h', N__('This help message'), undef, '--help, -?' ],
 	[ '-q', N__('Disable tips'), undef, '--quiet' ],
@@ -247,11 +253,11 @@ my $usage = do {
 	$cs->diag(__("usage: %s"), $cs->diag("%#q %s", $prog =>
 	'[-C spec ...] [-Dvar=val ...] [-Ovar=val ...] [-hq]'))
 	. "\n\n" . __("The following variables may be defined:") . "\n\n"
-	. section($w, @DHELP)
-	. (@OHELP ? "\n" . __("Options with defaults:") . "\n\n" . section($w, @OHELP) : '')
+	. section($w, @VARHELP)
+	. (@OPTHELP ? "\n" . __("Options with defaults:") . "\n\n" . section($w, @OPTHELP) : '')
 	. "\n" . __("Anything else you may -D or -O goes into MY/config.mk or MY/option.mk\n"
 		. "respectively, for the rulebook or for the files being transformed.") . "\n"
-	. "\n" . section($w, @HELP)
+	. "\n" . section($w, @FLAGHELP)
 	. "\n" . __("See also WwW::SiteConf::Configure.") . "\n";
 };
 

@@ -33,6 +33,9 @@ siteconf_opts() {
 		-P web -Sa=. -Sb=docs -Sc=cache \
 		-Owww.site_url=https://man.rapidcow.org \
 		-Owww.base_url=/ \
+		-Dproj.siteconf=../../project/siteconf \
+		-Dlibp5.Algo_BSearch=../../lib/perl5/Algo-BSearch \
+		-Dlibp5.IPC_Unix=../../lib/perl5/IPC-Unix \
 		-MRdKw::WwW::GenGenLib::Template::Provider \
 		"$@"
 }

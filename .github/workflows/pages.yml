@@ -35,6 +35,8 @@ env:
   # it publishes: that is in src/, taken by ./snapshot from the tags
   # that catalog names.)
   SITECONF_URL: https://github.com/rapidcow/siteconf.git
+  ALGO_BSEARCH_URL: https://github.com/rapidcow/p5-Algo-BSearch.git
+  IPC_UNIX_URL: https://github.com/rapidcow/p5-IPC-Unix.git
   CODESETS_REF: codesets/v0.00_00
   TEXTDOMAIN_REF: textdomain/v0.00_00
   GENGENLIB_REF: gengenlib/v0.01_00
@@ -85,20 +87,38 @@ jobs:
           echo "$prefix/bin" >> "$GITHUB_PATH"
 
       # The pages themselves, from the tags that catalog names (src/
-      # has only their RELEASE files in Git).  Blobs are fetched as
-      # snapshot asks for them.
+      # has only their RELEASE files in Git).  ./configure is told where
+      # each repository is (the definitions that catalog names; the
+      # defaults of ./configure are for a checkout with the layout of
+      # my own machine), and blobs are fetched as snapshot asks for
+      # them.
       - name: Snapshot
         run: |
-          git clone --quiet --filter=blob:none --no-checkout \
-            "$SITECONF_URL" "$RUNNER_TEMP/snapshot"
-          ./snapshot -r "$RUNNER_TEMP/snapshot"
+          clone() {
+            git clone --quiet --filter=blob:none --no-checkout \
+              "$1" "$RUNNER_TEMP/repo/$2"
+          }
+          clone "$SITECONF_URL" siteconf
+          clone "$ALGO_BSEARCH_URL" Algo-BSearch
+          clone "$IPC_UNIX_URL" IPC-Unix
+          ./configure -Db=docs \
+            -Dproj.siteconf="$RUNNER_TEMP/repo/siteconf" \
+            -Dlibp5.Algo_BSearch="$RUNNER_TEMP/repo/Algo-BSearch" \
+            -Dlibp5.IPC_Unix="$RUNNER_TEMP/repo/IPC-Unix"
+          ./snapshot
+
+      # The cache (the pages as patched) and what links need to know
+      # of every page.  This is a step of its own, before siteconf -g
+      # reads the rules: which pages there are depends on the cache.
+      - name: Cross-references
+        run: ./mkman xref
 
       # GNU Make, for the `::' in the names of the pages (POSIX make
-      # cannot have them).  Then the .ok markers that siteconf leaves
-      # in every directory go, and every link must go somewhere.
+      # cannot have them).  -A: every page must be there, even the ones
+      # that MANIFEST only WANTs.  Then the .ok markers that siteconf
+      # leaves in every directory go, and every link must go somewhere.
       - name: Build
         run: |
-          ./configure -Db=docs
           siteconf -gA -G gmake -t , -t site-det
           make site
           find docs -name .ok -type f -delete

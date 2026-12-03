@@ -14,6 +14,8 @@
 # NEED: src/WwW-SiteConf-Redo/0.03_00/RELEASE
 # NEED: src/WwW-SiteConf-Doit/0.03_00/RELEASE
 # NEED: src/WwW-SiteConf-Task/0.03_00/RELEASE
+# WANT: src/Algo-BSearch/0.00_44/RELEASE
+# WANT: src/IPC-Unix/0.00_00/RELEASE
 #
 # (Every release in catalog has a RELEASE file, which ./snapshot
 # writes; list it above when you add one, so that what is made with
@@ -21,7 +23,6 @@
 #
 # mkman -- make the manual pages of man.rapidcow.org
 #
-#   mkman [-B dir] [-o file] prep  TARGET SOURCE [PATCH ...]
 #   mkman [-B dir] xref
 #   mkman [-B dir] [-o file] page  TARGET   (man/S/NAME.html)
 #   mkman [-B dir] [-o file] nroff TARGET   (man/S/NAME.S, .3pm, ...)
@@ -37,13 +38,16 @@
 # has ${@} name a temporary file, so Makefile.in passes the target's
 # own name as TARGET (${@:S///}) and ${@} as FILE.
 #
-#   prep   copies SOURCE (a file in src/, as snapshot left it) into
-#          the cache, and applies the PATCHes to the copy there.
-#          A page's patch is patch/TARGET.patch (TARGET being the
-#          cache name); it must be a prerequisite of the rule, and so
-#          must be given.
-#   xref   reads every page in the cache and writes ${c}/xref.json:
-#          what each page is called, and its anchors, for links.
+#   xref   is the step before siteconf -g and the build, which the
+#          build depends on (it is not a rule of Makefile.in: what
+#          pages there are depends on what ./snapshot found).  For
+#          every page of catalog that has a RELEASE, it copies the
+#          source (src/DIST/VERSION/PATH, as snapshot left it) into
+#          the cache, ${c}/man/S/NAME.pod, applies the page's patch
+#          (patch/man/S/NAME.pod.patch, if there is one) to the copy
+#          there, and writes ${c}/xref.json: what each page is called,
+#          and its anchors, for links.  A file is only written when
+#          it changes, so that what is made of it is not made again.
 #   page   writes the HTML page; nroff, the manual page itself.
 #   index  writes the pages that list other pages.
 #
@@ -74,7 +78,7 @@ my $B = '.';
 my $OUT;
 Getopt::Long::Configure(qw( bundling no_ignore_case require_order ));
 GetOptions('B=s' => \$B, 'o=s' => \$OUT) && @ARGV
-	or die "usage: $0 [-B dir] [-o file] prep|xref|page|nroff|index ...\n";
+	or die "usage: $0 [-B dir] [-o file] xref|page|nroff|index ...\n";
 my $cmd = shift @ARGV;
 
 my $D = { load_vars($B, prog => 'mkman') };
@@ -115,9 +119,9 @@ sub part { my ($sec) = @_; $sec =~ /\A([1-9])/ or die "mkman: bad section `$sec'
 ###
 ### The catalog
 ###
-my (@release, %release, @page, %latest);
+my (@release, %release, @page, %latest, %want, %skip);
 {
-	my $web;
+	my ($web, %repo);
 	open my $fh, '<:encoding(UTF-8)', 'catalog' or die "mkman: catalog: $!\n";
 	while (<$fh>) {
 		s/(?:^|\s)#.*//;
@@ -125,15 +129,23 @@ my (@release, %release, @page, %latest);
 		@f or next;
 		my $what = shift @f;
 		my $where = "catalog line $.";
-		if ($what eq 'release') {
+		if ($what eq 'repo') {
+			# (the rest is for snapshot)
+			@f >= 2 or die "mkman: $where: repo NAME URL [want]\n";
+			$repo{$f[0]} = $f[2] && $f[2] eq 'want';
+		} elsif ($what eq 'release') {
 			@f >= 3 or die "mkman: $where: release DIST VERSION TAG [REPO]\n";
 			$web = $f[3] if defined $f[3];
 			my $r = { dist => $f[0], version => $f[1], tag => $f[2] };
 			my $id = "$r->{dist}/$r->{version}";
-			$release{$id} and die "mkman: $where: $id again\n";
+			$release{$id} || $skip{$id} and die "mkman: $where: $id again\n";
 			# what snapshot says (and repo is the one it says, too)
-			open my $rf, '<', "src/$id/RELEASE"
-				or die "mkman: src/$id/RELEASE: $! (run ./snapshot $id?)\n";
+			my $rf;
+			unless (open $rf, '<', "src/$id/RELEASE") {
+				# a repository that is only wanted may not be there
+				$web && $repo{$web} && $!{ENOENT} and do { $skip{$id} = 1; next };
+				die "mkman: src/$id/RELEASE: $! (run ./snapshot $id?)\n";
+			}
 			while (<$rf>) { /\A(\w+)\s+(.*?)\s*\z/ and $r->{$1} = $2 }
 			close $rf;
 			$r->{tag} eq $f[2] or die "mkman: src/$id/RELEASE is of"
@@ -144,6 +156,7 @@ my (@release, %release, @page, %latest);
 			$latest{$r->{dist}} = $r;
 		} elsif ($what eq 'page') {
 			@f == 5 or die "mkman: $where: page SECTION NAME DIST VERSION PATH\n";
+			next if $skip{"$f[2]/$f[3]"};
 			my $p = { sec => $f[0], name => $f[1], dist => $f[2],
 				version => $f[3], path => $f[4] };
 			part($p->{sec});
@@ -519,23 +532,28 @@ sub release_info
 ###
 my %cmd;
 
-$cmd{prep} = sub {
-	@_ >= 2 or die "usage: mkman prep TARGET SOURCE [PATCH ...]\n";
-	my ($target, $source, @patch) = @_;
-	(my $src = $source) =~ s{\A(?:\./)+}{};
-	my $p = page_of($target, 'pod');
-	$src eq $p->{src} or die "mkman: $target is made from $p->{src}"
-		. " (says catalog), not $src: see Makefile.in\n";
-	my $own = "patch/$target.patch";
-	if (-e $own && !grep { (my $x = $_) =~ s{\A(?:\./)+}{}; $x eq $own } @patch) {
-		die "mkman: $own is not a prerequisite of \${c}/$target"
-			. " in Makefile.in (add it, so make knows)\n";
-	}
-	my $out = "$cdir/" . (defined $OUT ? $OUT : $target);
+# Writes a file unless it already has these very contents (and
+# so keeps its time).
+sub spew_if_changed
+{
+	my ($file, $text) = @_;
+	if (-f $file && slurp($file) eq $text) { return }
+	spew($file, $text, ':raw');
+}
+
+# The page, from src/ to the cache: with its patch, if any.  What is
+# applied is the patch of patch/NAME.pod.patch (see the README).
+sub prep
+{
+	my ($p) = @_;
+	my $src = $p->{src};
+	-f $src or die "mkman: $src is missing (run ./snapshot $p->{dist})\n";
+	my $out = "$cdir/$p->{cache}";
 	my $tmp = "$out.tmp$$";
 	make_path(dirname($out));
 	copy($src, $tmp) or die "mkman: copy $src: $!\n";
-	for my $patch (@patch) {
+	my $patch = "patch/$p->{cache}.patch";
+	if (-e $patch) {
 		# fuzz is not allowed: a hunk that lands somewhere else is
 		# worse than one that does not land (the same as ./upgrade)
 		system('patch', '-s', '-F', '0', '-i', $patch, $tmp) == 0
@@ -543,23 +561,25 @@ $cmd{prep} = sub {
 				die "mkman: $patch does not apply to $src\n" };
 		unlink "$tmp.orig";
 	}
-	rename $tmp, $out or die "mkman: rename $tmp: $!\n";
-};
+	my $text = slurp($tmp);
+	unlink $tmp;
+	spew_if_changed($out, $text);
+}
 
 $cmd{xref} = sub {
 	@_ and die "usage: mkman xref\n";
 	my %X;
 	for my $p (@current) {
+		prep($p);
 		my $file = "$cdir/$p->{cache}";
-		-f $file or die "mkman: $file is missing:"
-			. " is $p->{name}($p->{sec}) in Makefile.in?\n";
 		my (undef, $anchors) = format_pod($file);
 		$X{"$p->{sec} $p->{name}"} = {
 			anchors => $anchors,
 			desc => describe($file),
 		};
 	}
-	spew("$cdir/xref.json", JSON::PP->new->utf8->canonical->pretty->encode(\%X), ':raw');
+	spew_if_changed("$cdir/xref.json",
+		JSON::PP->new->utf8->canonical->pretty->encode(\%X));
 };
 
 # Where a link goes: a page of ours (and an anchor in it), or not.
