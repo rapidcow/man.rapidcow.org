@@ -32,6 +32,7 @@ siteconf_opts() {
 	"${SITECONF:-siteconf}" -i -f -q \
 		-P web -Sa=. -Sb=docs -Sc=cache \
 		-Owww.site_url=https://man.rapidcow.org \
+		-Owww.base_url=/ \
 		-MRdKw::WwW::GenGenLib::Template::Provider \
 		"$@"
 }

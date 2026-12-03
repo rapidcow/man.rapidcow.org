@@ -2,7 +2,7 @@
 #
 # configure -- written by `siteconf -i' version 0.03_00.
 #
-# options: -P web -Sa=. -Sb=docs -Sc=cache -Owww.site_url=https://man.rapidcow.org -MRdKw::WwW::GenGenLib::Template::Provider
+# options: -P web -Sa=. -Sb=docs -Sc=cache -Owww.site_url=https://man.rapidcow.org -Owww.base_url=/ -MRdKw::WwW::GenGenLib::Template::Provider
 #
 
 use utf8;
@@ -171,6 +171,7 @@ our %Dd = (
 	e => ".ok",
 );
 our %Od = (
+	"www/base_url" => "/",
 	"www/site_url" => "https://man.rapidcow.org",
 );
 our %DK = ();
@@ -197,6 +198,7 @@ our @DHELP = (
 		sub { ('%#Q', $Dd{e}); } ],
 );
 our @OHELP = (
+	[ "-Owww.base_url", "", sub { defined $Od{"www/base_url"} ? ('%#Q', $Od{"www/base_url"}) : (); } ],
 	[ "-Owww.site_url", "", sub { defined $Od{"www/site_url"} ? ('%#Q', $Od{"www/site_url"}) : (); } ],
 );
 our @HELP = (
