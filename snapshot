@@ -2,7 +2,7 @@
 #
 # snapshot -- copy what catalog publishes out of the Git repository
 #
-#   ./snapshot [-r repo] [--HEAD] [dist[/version] ...]
+#   ./snapshot [-B dir] [--HEAD] [dist[/version] ...]
 #
 # For each release line of catalog (or only those named), write the
 # files its pages are made from, as they are at its tag, into
@@ -20,8 +20,12 @@
 # RELEASE files say which commit that was.  Run this after adding a
 # release or page to catalog, or moving a tag.
 #
-# The repository is ../../project/siteconf (from here) by default,
-# or SNAPSHOT_REPO, or -r.
+# Where each repository is comes from ./configure: the definition
+# that a `repo' line of catalog is named after (-Dproj.siteconf=PATH,
+# -Dlibp5.IPC_Unix=PATH, ...; PATH is seen from the source tree), in
+# ${B}/MY.  -B says where the build directory is, as for mkman.  A
+# repository that is `want'ed and not defined is left out; any other
+# is an error.
 #
 # --HEAD takes the files from the repository's HEAD, not from the
 # tags, to see how pages not yet released come out.  The RELEASE files
@@ -36,26 +40,35 @@ use warnings;
 use File::Basename qw( dirname );
 use File::Path qw( make_path );
 use Getopt::Long qw( GetOptions );
+use RdKw::WwW::GenGenLib 0.0100 qw( load_vars );
 
 chdir dirname($0) or die "snapshot: chdir: $!\n";
 
-my $repo = $ENV{SNAPSHOT_REPO} || '../../project/siteconf';
-my $head;
-GetOptions('r=s' => \$repo, 'HEAD' => \$head)
-	or die "usage: $0 [-r repo] [--HEAD] [dist[/version] ...]\n";
+my ($B, $head) = ('.');
+GetOptions('B=s' => \$B, 'HEAD' => \$head)
+	or die "usage: $0 [-B dir] [--HEAD] [dist[/version] ...]\n";
 my %only = map { $_ => 1 } @ARGV;
 
-my (@release, @page, $web);
+# ${B} is seen from where we were run, and so is the source tree's
+# own path to the repositories (see ./configure), from ${A}: here.
+my %D = load_vars($B, prog => 'snapshot');
+
+my (@release, @page, %repo, $web);
 open my $cat, '<', 'catalog' or die "snapshot: catalog: $!\n";
 while (<$cat>) {
 	s/(?:^|\s)#.*//;
 	my @f = split;
 	@f or next;
 	my $what = shift @f;
-	if ($what eq 'release') {
+	if ($what eq 'repo') {
+		@f == 2 || (@f == 3 && $f[2] eq 'want')
+			or die "snapshot: catalog line $.: repo NAME URL [want]\n";
+		$repo{$f[0]} = { url => $f[1], want => @f == 3 };
+	} elsif ($what eq 'release') {
 		@f >= 3 or die "snapshot: catalog line $.: release DIST VERSION TAG [REPO]\n";
 		$web = $f[3] if defined $f[3];
 		defined $web or die "snapshot: catalog line $.: no REPO yet\n";
+		$repo{$web} or die "snapshot: catalog line $.: no repo $web\n";
 		push @release, { dist => $f[0], version => $f[1], tag => $f[2], repo => $web };
 	} elsif ($what eq 'page') {
 		@f == 5 or die "snapshot: catalog line $.: page SECTION NAME DIST VERSION PATH\n";
@@ -68,7 +81,8 @@ close $cat;
 
 sub git
 {
-	my @cmd = ('git', '-C', $repo, @_);
+	my $dir = shift;
+	my @cmd = ('git', '-C', $dir, @_);
 	open my $fh, '-|', @cmd or die "snapshot: git: $!\n";
 	binmode $fh;
 	local $/;
@@ -81,25 +95,33 @@ my $n = 0;
 for my $r (@release) {
 	my $id = "$r->{dist}/$r->{version}";
 	next if %only && !$only{$r->{dist}} && !$only{$id};
-	my $dir = "src/$id";
-	chomp(my $commit = git('rev-parse', '--verify', ($head ? 'HEAD' : $r->{tag}) . '^{commit}'));
-	chomp(my $date = git('log', '-1', '--format=%cI', $commit));
+	my $name = $r->{repo};
+	my $dir = $D{$name =~ s{\.}{/}gr};
+	unless (defined $dir && length $dir) {
+		$repo{$name}{want} and next;
+		die "snapshot: $id: ${\ $name} is not defined"
+			. " (./configure -D$name=PATH)\n";
+	}
+	my $repo = $dir;
+	my $out_dir = "src/$id";
+	chomp(my $commit = git($repo, 'rev-parse', '--verify', ($head ? 'HEAD' : $r->{tag}) . '^{commit}'));
+	chomp(my $date = git($repo, 'log', '-1', '--format=%cI', $commit));
 	for my $p (grep { "$_->{dist}/$_->{version}" eq $id } @page) {
-		my $out = "$dir/$p->{path}";
+		my $out = "$out_dir/$p->{path}";
 		make_path(dirname($out));
 		open my $fh, '>:raw', $out or die "snapshot: $out: $!\n";
-		print $fh git('show', "$commit:$p->{path}");
+		print $fh git($repo, 'show', "$commit:$p->{path}");
 		close $fh or die "snapshot: $out: $!\n";
 		print STDERR "$out\n";
 	}
-	open my $fh, '>', "$dir/RELEASE" or die "snapshot: $dir/RELEASE: $!\n";
+	open my $fh, '>', "$out_dir/RELEASE" or die "snapshot: $out_dir/RELEASE: $!\n";
 	print $fh "tag      $r->{tag}\n";
 	print $fh "commit   $commit\n";
 	print $fh "date     $date\n";
-	print $fh "repo     $r->{repo}\n";
+	print $fh "repo     $repo{$name}{url}\n";
 	print $fh "rev      HEAD\n" if $head;
-	close $fh or die "snapshot: $dir/RELEASE: $!\n";
-	print STDERR "$dir/RELEASE\n";
+	close $fh or die "snapshot: $out_dir/RELEASE: $!\n";
+	print STDERR "$out_dir/RELEASE\n";
 	$n++;
 }
 $n or die "snapshot: nothing to do\n";

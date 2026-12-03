@@ -1,4 +1,6 @@
 #!/bin/sh
 set -e -x
 ./configure
+./snapshot
+./mkman xref
 siteconf -g -G redo -Sclean='clean' -t ,site -t site-det

@@ -1,15 +1,26 @@
 #
 # catalog -- what man.rapidcow.org publishes, and from where
 #
-# Two kinds of lines; fields are separated by blanks, `#' starts a
+# Three kinds of lines; fields are separated by blanks, `#' starts a
 # comment.
+#
+#   repo     NAME URL [want]
+#
+#       A Git repository, by the name of the definition that says
+#       where it is on this machine: ./configure -DNAME=PATH (PATH is
+#       seen from the source tree; the names are the ones that
+#       ./upgrade gives defaults to).  URL is its web view.  With
+#       `want', it is optional: if it is not in the build (no
+#       ./snapshot has been made of it, so no src/DIST/VERSION/RELEASE),
+#       its releases and pages are left out, and a WANT in MANIFEST
+#       leaves out what is made of them.
 #
 #   release  DIST VERSION TAG [REPO]
 #
 #       A release is a tag in a Git repository.  ./snapshot copies
 #       the pages of it into src/DIST/VERSION/ (with a RELEASE file
 #       that says which commit that was), so that the build does not
-#       need the repository.  REPO is the web view of the repository
+#       need the repository.  REPO is the NAME of a `repo' line
 #       (defaults to the one of the previous release line).
 #
 #   page     SECTION NAME DIST VERSION PATH
@@ -22,8 +33,12 @@
 # page here needs rules in Makefile.in and a line in MANIFEST, too.
 #
 
+repo proj.siteconf        https://github.com/rapidcow/siteconf
+repo libp5.Algo_BSearch   https://github.com/rapidcow/p5-Algo-BSearch  want
+repo libp5.IPC_Unix       https://github.com/rapidcow/p5-IPC-Unix      want
+
 #       DIST                              VERSION  TAG
-release I18N-CodeSets                     0.00_00  codesets/v0.00_00           https://github.com/rapidcow/siteconf
+release I18N-CodeSets                     0.00_00  codesets/v0.00_00           proj.siteconf
 release L10N-TextDomain                   0.00_00  textdomain/v0.00_00
 release WwW-GenGenLib                     0.01_00  gengenlib/v0.01_00
 release WwW-GenGenLib-Template-Provider   0.00_00  template-provider/v0.00_00
@@ -34,6 +49,8 @@ release WwW-SiteConf-Ninja                0.03_00  siteconf-ninja/v0.03_00
 release WwW-SiteConf-Redo                 0.03_00  siteconf-redo/v0.03_00
 release WwW-SiteConf-Doit                 0.03_00  siteconf-doit/v0.03_00
 release WwW-SiteConf-Task                 0.03_00  siteconf-task/v0.03_00
+release Algo-BSearch                      0.00_44  v0.00_44                    libp5.Algo_BSearch
+release IPC-Unix                          0.00_00  v0.00_00                    libp5.IPC_Unix
 
 #    SEC NAME                                       DIST                             VERSION  PATH
 page 1   siteconf                                   WwW-SiteConf                     0.03_00  siteconf/script/siteconf
@@ -45,11 +62,11 @@ page 3pm RdKw::WwW::GenGenLib::Manifest             WwW-GenGenLib               
 page 3pm RdKw::WwW::GenGenLib::Template::Provider   WwW-GenGenLib-Template-Provider  0.00_00  template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm
 page 3pm RdKw::WwW::GenLib                          WwW-GenLib                       0.03_00  genlib/lib/RdKw/WwW/GenLib.pm
 page 3pm RdKw::WwW::SiteConf                        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf.pm
-page 3pm RdKw::WwW::SiteConf::Configure             WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Configure.pod
-page 3pm RdKw::WwW::SiteConf::Render                WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Render.pod
-page 3pm RdKw::WwW::SiteConf::Syntax                 WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Syntax.pod
+page 1pm RdKw::WwW::SiteConf::Configure             WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Configure.pod
+page 1pm RdKw::WwW::SiteConf::Render                WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Render.pod
+page 5pm RdKw::WwW::SiteConf::Syntax                 WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Syntax.pod
 page 3pm RdKw::WwW::SiteConf::Makefile               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm
-page 3pm RdKw::WwW::SiteConf::Manifest               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm
+page 5pm RdKw::WwW::SiteConf::Manifest               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm
 page 3pm RdKw::WwW::SiteConf::Builder               WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Bmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Bmake.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Gmake        WwW-SiteConf                     0.03_00  siteconf/lib/RdKw/WwW/SiteConf/Builder/Gmake.pm
@@ -60,3 +77,5 @@ page 3pm RdKw::WwW::SiteConf::Builder::Ninja        WwW-SiteConf-Ninja          
 page 3pm RdKw::WwW::SiteConf::Builder::Redo         WwW-SiteConf-Redo                0.03_00  siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Doit         WwW-SiteConf-Doit                0.03_00  siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm
 page 3pm RdKw::WwW::SiteConf::Builder::Task         WwW-SiteConf-Task                0.03_00  siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm
+page 3pm RdKw::Algo::BSearch                        Algo-BSearch                     0.00_44  lib/RdKw/Algo/BSearch.pod
+page 3pm RdKw::IPC::Unix                            IPC-Unix                         0.00_00  lib/RdKw/IPC/Unix.pm
