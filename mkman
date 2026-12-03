@@ -84,10 +84,15 @@ my $cdir = "$B/$D->{c}";
 
 # Links are written without .html (and index.html) for a web server
 # that finds them anyway, as GitHub Pages does; not for file: URLs.
-my $pretty = $O->{site_url} =~ m{\Ahttps?://}i;
-my $site = $O->{site_url};
+# The options are www.site_url and so on (www/site_url to gengenlib);
+# the names without www. are what an older configure wrote.
+sub opt { my ($n) = @_; defined $O->{"www/$n"} ? $O->{"www/$n"} : $O->{$n} }
+
+my $pretty = opt("site_url") =~ m{\Ahttps?://}i;
+my $site = opt("site_url");
 $site =~ s{/+\z}{};
-my $base = defined $O->{base_url} && length $O->{base_url} ? $O->{base_url} : '/';
+my $base = opt("base_url");
+$base = '/' unless defined $base && length $base;
 $base =~ s{\A/*}{/};
 $base =~ s{/*\z}{/};
 
@@ -665,7 +670,7 @@ $cmd{page} = sub {
 		return "https://perldoc.perl.org/$name" if $name =~ /\Aperl\w*\z/;
 		# Not ours: -Oman_url=https://man.example/%n.%s (%n is
 		# the name, %s the section, %% a percent), or no link.
-		my $fmt = $O->{man_url};
+		my $fmt = opt("man_url");
 		return undef unless defined $fmt && length $fmt;
 		$fmt =~ s{%([ns%])}{ $1 eq 'n' ? $name : $1 eq 's' ? $sec : '%' }ge;
 		$fmt;
