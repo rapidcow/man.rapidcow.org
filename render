@@ -68,10 +68,10 @@ sub status { $! = 0; $? = shift; @_; }
 # on the command line, as in -v slug.cat=x, and by `/' here.
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
-my %vopt;
+my %varg;
 GetOptions(
 	'B=s' => \$B,
-	'v=s%' => sub { (my $k = $_[1]) =~ tr|.|/|; $vopt{$k} = $_[2]; },
+	'v=s%' => sub { (my $k = $_[1]) =~ tr|.|/|; $varg{$k} = $_[2]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
 )
@@ -85,7 +85,7 @@ my ($apath, $bpath) = @ARGV;
 
 # path and file may be set; the other built-in names may not be, nor
 # may any name under a built-in one.
-foreach my $k (sort keys %vopt) {
+foreach my $k (sort keys %varg) {
 	next if $k eq 'path' || $k eq 'file';
 	my ($top) = split m!/!, $k;
 	$top =~ /\A(?:path|file|setpath|setfile|locate|escape|D|O)\z/
@@ -94,13 +94,13 @@ foreach my $k (sort keys %vopt) {
 		"%s should not name the built-in variable %q"),
 		do { (my $n = $k) =~ tr|/|.|; "-v $n"; }, $top));
 }
-my %vpath = map { exists $vopt{$_} ? ($_ => delete $vopt{$_}) : () } qw( path file );
+my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( path file );
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
 my %D = load_vars($B, pick => \@VARS, prog => $prog);
 my %O = load_opts($B, pick => \@OPTS, optional => 1, nullable => 1, prog => $prog);
-eval { parse_base($O{'www/site_url'}, $O{'www/base_url'}, prog => $prog); 1; }
+eval { parse_base(@O{qw( www/site_url www/base_url )}, prog => $prog); 1; }
 	or die status 0, $cs->tagmsg(E => $@);
 
 #
@@ -153,14 +153,14 @@ $path =~ s/\A\/+//;
 # if you want access to these from a plugin/filter).
 #
 my %v = (
-	%{ fancify_vars(%vopt, { prog => $prog }) },
+	%{ fancify_vars(%varg, { prog => $prog }) },
 	D => fancify_vars(%D, { prog => $prog }),
 	O => fancify_vars(%O, { prog => $prog }),
 	path => sub { @_ ? file2uri($_[0], prog => $prog) : $path; },
 	file => sub { @_ ? uri2file($_[0], prog => $prog) : $file; },
 	setpath => sub { $path = $_[0]; ''; },
 	setfile => sub { $file = $_[0]; ''; },
-	locate => sub { locate($O{'www/site_url'}, $O{'www/base_url'}, $path, @_); },
+	locate => sub { locate(@O{qw( www/site_url www/base_url )}, $path, @_); },
 	# Options come as a list or, from a template, as a hash.
 	escape => sub {
 		my ($s, @opt) = @_;
