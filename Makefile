@@ -1,3 +1,5 @@
+.PHONY: site clean
+
 site:
 	./bootstrap -q
 	redo site
