@@ -14,8 +14,9 @@
 # that site-det lists in MY/MANIFEST, as docs/..., in the order of
 # siteconf -l -s (by path segment and code point, never by locale, so
 # the same everywhere), with everything that depends on who built it
-# and when taken out: root:0 and wheel:0 own it all, at the epoch.
-# File modes are kept, so the umask had better be 022.
+# and when taken out: root:0 and wheel:0 own it all, at the epoch,
+# with mode 644 (which the umask would otherwise decide: GitHub's
+# runner and a Mac need not agree).
 #
 # The other lines are the files themselves, in that same order, for
 # finding out which one went wrong.  Only the tarball is compared;
@@ -107,10 +108,9 @@ xargs -0 sh -c '
 
 {
 	"${tar}" -cf - --format=gnu --no-recursion \
-		--owner=root:0 --group=wheel:0 --mtime=@0 \
+		--owner=root:0 --group=wheel:0 --mtime=@0 --mode=u=rw,go=r \
 		--null -T "${tmp}/list" > "${tmp}/tar" || exit 2
 	sha256 < "${tmp}/tar" | sed "s!-\$!${tarball}!"
-	rm -f "${tmp}/tar"
 	xargs -0 sh -c '
 		if command -v sha256sum >/dev/null 2>&1
 		then
@@ -141,8 +141,17 @@ fi
 echo "$0: ${tarball}: FAILED" >&2
 echo "  recorded: ${want}" >&2
 echo "  built:    ${have}" >&2
-if diff "${sums}" "${tmp}/sums" >&2
+diff "${sums}" "${tmp}/sums" >&2
+# (the first line, the tarball's, differs: it is the rest that tells)
+sed 1d "${sums}" > "${tmp}/want"
+sed 1d "${tmp}/sums" > "${tmp}/have"
+if cmp -s "${tmp}/want" "${tmp}/have"
 then
 	echo "(the recorded files all match)" >&2
+	# then it is the tarball itself: say what went into its headers
+	{
+		echo "($("${tar}" --version | sed 1q); umask $(umask))"
+		"${tar}" -tvf "${tmp}/tar" | awk '{ print $1, $2 }' | sort | uniq -c
+	} >&2
 fi
 exit 1
