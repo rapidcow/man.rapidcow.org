@@ -16,7 +16,7 @@ WHAT IS HERE
     src/          the files of those pages, as ./snapshot took them
                   from the tags; src/DIST/VERSION/RELEASE says which
                   commit that was, and when
-    patch/        local fixes to them, if any (see below; none now)
+    patch/        local fixes to them, if any (see below)
     skel/         the templates (Template Toolkit) of the pages
     assets/       the style sheet
     Makefile.in   the rules, MANIFEST the goal (siteconf)

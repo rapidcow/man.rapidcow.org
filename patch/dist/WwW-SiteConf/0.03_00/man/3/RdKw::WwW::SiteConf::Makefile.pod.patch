@@ -1,0 +1,13 @@
+The section is named for the whole =item, not for :U, so the link
+found nothing (perlpodspec).  Until a release that fixes it.
+--- a/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm	2026-12-07 02:01:57
++++ b/src/WwW-SiteConf/0.03_00/siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm	2026-12-07 02:01:57
+@@ -55,7 +55,7 @@
+ Returns I<text> with its expressions replaced, as the value of a
+ variable assignment is, with the variables of B<D>.  It is undef if
+ I<text> is one expression whose value is undefined (see
+-L<RdKw::WwW::SiteConf::Modifiers/:U>).  An error starts with I<where>,
++L<RdKw::WwW::SiteConf::Modifiers/":Uvalue, :Dvalue, :-value, :+value">).  An error starts with I<where>,
+ or else with I<text>.  B<new> needs only B<D> for this.
+ 
+ =back

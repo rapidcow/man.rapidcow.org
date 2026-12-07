@@ -1,0 +1,13 @@
+The section is named for the whole =item, not for :U, so the link
+found nothing (perlpodspec).  Until a release that fixes it.
+--- a/src/WwW-SiteConf/0.03_00/siteconf/script/siteconf	2026-12-07 02:01:57
++++ b/src/WwW-SiteConf/0.03_00/siteconf/script/siteconf	2026-12-07 02:01:57
+@@ -468,7 +468,7 @@
+ expression whose value is undefined, as C<${x:Dy}> of an undefined
+ C<x> is, prints nothing at all, not even the newline; with any text
+ joined to it, it is defined (see
+-L<RdKw::WwW::SiteConf::Modifiers/:U>).  So an empty value prints a
++L<RdKw::WwW::SiteConf::Modifiers/":Uvalue, :Dvalue, :-value, :+value">).  So an empty value prints a
+ newline alone.
+ 
+ The exit status is 0 if every I<expr> has a value, 1 if one of them
