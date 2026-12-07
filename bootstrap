@@ -1,6 +1,19 @@
 #!/bin/sh
-set -e -x
-./configure
+set -e
+while getopts q o
+do
+	case $o in
+	q)
+		shutup=-q
+		;;
+	*)
+		exit 1
+		;;
+	esac
+done
+./configure "$shutup"
+[ -z "$shutup" ] || exec 2>/dev/null
 ./snapshot
 ./mkman xref
-siteconf -g -G redo -Sclean='clean' -t ,site -t site-det
+mkdir -p redo
+siteconf -g "$shutup" -G redo -Sclean='clean' -t site -t site-det
