@@ -16,7 +16,12 @@
 # the same everywhere), with everything that depends on who built it
 # and when taken out: root:0 and wheel:0 own it all, at the epoch,
 # with mode 644 (which the umask would otherwise decide: GitHub's
-# runner and a Mac need not agree).
+# runner and a Mac need not agree).  It is a ustar one, not GNU's:
+# a name of more than 100 bytes takes a ././@LongLink header there,
+# which says who owns it by looking up uid and gid 0 on the machine
+# (root:wheel on a Mac, root:root on Linux), whatever --owner and
+# --group say.  ustar splits such a name instead (up to 155 bytes of
+# directory, then 100), and tar fails if it cannot.
 #
 # The other lines are the files themselves, in that same order, for
 # finding out which one went wrong.  Only the tarball is compared;
@@ -32,7 +37,7 @@
 manifest=MY/MANIFEST
 goal=site-det
 dir=docs
-tarball=site-det.gnu.tar
+tarball=site-det.ustar.tar
 sums=archive/sha256sum.txt
 
 check=
@@ -61,7 +66,8 @@ die()
 
 [ -f "${manifest}" ] || die "${manifest}: not there; build it first"
 
-# It is GNU tar we want, whatever it is called here.
+# It is GNU tar we want (for --owner, --mtime, --mode), whatever it
+# is called here.
 tar=
 for t in gtar gnutar tar
 do
@@ -107,7 +113,7 @@ xargs -0 sh -c '
 ' "$0" < "${tmp}/list" || die "${dir} is not complete (build it first)"
 
 {
-	"${tar}" -cf - --format=gnu --no-recursion \
+	"${tar}" -cf - --format=ustar --no-recursion \
 		--owner=root:0 --group=wheel:0 --mtime=@0 --mode=u=rw,go=r \
 		--null -T "${tmp}/list" > "${tmp}/tar" || exit 2
 	sha256 < "${tmp}/tar" | sed "s!-\$!${tarball}!"
