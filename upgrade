@@ -24,13 +24,13 @@
 set -e
 
 # What siteconf -i makes (and so what has a patch)
-files="configure render"
+files="configure"
 
 # What `siteconf -i' is told.  The same options are recorded in the
 # header of ./configure.
 siteconf_opts() {
 	"${SITECONF:-siteconf}" -i -f -q \
-		-P web -Sa=. -Sb=docs -Sc=cache \
+		-P web -o render:/dev/null -Sa=. -Sb=docs -Sc=cache \
 		-Owww.site_url=https://man.rapidcow.org \
 		-Owww.base_url=/ \
 		-Dproj.siteconf=../../project/siteconf \
