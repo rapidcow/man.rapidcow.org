@@ -126,7 +126,7 @@ jobs:
       # leaves in every directory go, and every link must go somewhere.
       - name: Build
         run: |
-          siteconf -gA -G gmake -t , -t site-det -Smkpath=1 -Scmd_mkdir_p='@mkdir -p --'
+          siteconf -gA -G gmake -t , -t site-det -Smkpath=1 -Scmd.mkdir_p='@mkdir -p --'
           make site
           find docs -name .ok -type f -delete
           ./checklinks docs
