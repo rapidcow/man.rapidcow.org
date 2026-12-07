@@ -123,7 +123,7 @@ my $implicit;
 {
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
-		my $rel = uproot(File::Spec->canonpath($root), $real);
+		my $rel = uproot(File::Spec->canonpath($root), $real, { native => 1 });
 		if (defined $rel && length $rel) {
 			$implicit = $rel;
 			last;
