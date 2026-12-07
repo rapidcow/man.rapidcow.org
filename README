@@ -16,7 +16,7 @@ WHAT IS HERE
     src/          the files of those pages, as ./snapshot took them
                   from the tags; src/DIST/VERSION/RELEASE says which
                   commit that was, and when
-    patch/        local fixes to them, if any (see below)
+    patch/        local fixes to them, if any (see below; none now)
     skel/         the templates (Template Toolkit) of the pages
     assets/       the style sheet
     Makefile.in   the rules, MANIFEST the goal (siteconf)
@@ -32,7 +32,7 @@ BUILDING
 
     ./configure -Db=docs
     ./snapshot
-    ./mkman rules        # only after changing catalog (see below)
+    ./mkman rules        # only after changing catalog (see below; none now)
     ./mkman xref         # the cache and cache/xref.json: before siteconf -g
     siteconf -gA -G redo
     redo                 # all.do: every page of MANIFEST
